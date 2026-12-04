@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2340d8">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161b31" media="(prefers-color-scheme: dark)">
 <title>단어 카드</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,15 +30,15 @@ h3{font-size:17px;margin:0 0 12px}
 <body>
 
 <style>
-.top{background:var(--field);color:#fff;padding-top:env(safe-area-inset-top)}
+.top{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .top-in{max-width:1100px;margin:auto;padding:14px max(4vw,16px) 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .top.slim .top-in{padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;font:700 20px/1 var(--brand-font);letter-spacing:-.01em}
 .brand svg{width:30px;height:30px;flex:none}
 .role{font:500 13px "IBM Plex Sans KR",sans-serif;opacity:.85}
 .tabs{display:flex;gap:2px;overflow-x:auto;width:100%;scrollbar-width:none}
-.tab{background:none;border:0;color:#fff;opacity:.8;padding:12px 16px;border-radius:12px 12px 0 0;cursor:pointer;font-weight:600;white-space:nowrap;min-height:46px}
-.tab.on{background:var(--bg);color:var(--ink);opacity:1}
+.tab{background:none;border:0;color:var(--muted);padding:12px 16px;border-radius:0;cursor:pointer;font-weight:600;white-space:nowrap;min-height:46px}
+.tab.on{color:var(--link);box-shadow:inset 0 -3px 0 var(--link)}
 .badge{font-style:normal;background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:6px;font-weight:700}
 .alert{background:#fff1c7;color:#5f4500;padding:12px max(4vw,16px);font-size:14px}
 .wrap{max-width:1100px;margin:auto;padding:24px max(4vw,16px) 64px}
@@ -51,7 +52,7 @@ h3{font-size:17px;margin:0 0 12px}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.ghost{background:var(--soft);color:var(--ink)}
 .btn.danger{background:var(--red)}
-.btn.light{background:#fff;color:var(--field-d)}
+.btn.light{background:var(--field);color:#fff}
 .danger-t{color:var(--red)!important}
 .link{background:none;border:0;padding:0;color:var(--link);cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .link.strong{font-size:16px;text-decoration:none}
@@ -138,26 +139,26 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;color:var(--mu
 </style>
 
 <style>
-.land{min-height:100vh;min-height:100dvh;background:var(--field);display:grid;place-items:center;padding:24px 16px}
-.land-in{width:100%;max-width:440px;color:#fff;text-align:center}
+.land{min-height:100vh;min-height:100dvh;background:var(--bg);display:grid;place-items:center;padding:24px 16px}
+.land-in{width:100%;max-width:440px;color:var(--ink);text-align:center}
 .land-in>svg{width:min(260px,72%);margin:0 auto 6px;display:block}
 .land h1{font:700 42px/1.1 var(--brand-font);letter-spacing:-.02em;margin:0 0 8px}
-.land-in>p{opacity:.92;margin:0 0 20px}
-.join{background:var(--paper);color:var(--ink);border-radius:16px;padding:18px;display:grid;gap:10px;text-align:left;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.land-in>p{color:var(--muted);margin:0 0 20px}
+.join{background:var(--paper);color:var(--ink);border-radius:16px;padding:18px;display:grid;gap:10px;text-align:left;border:1px solid var(--line);box-shadow:var(--shadow)}
 .join [name=code]{font:700 26px ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase}
-.land .link{color:#fff}
-.demo{margin-top:18px;background:rgba(255,255,255,.13);border-radius:14px;padding:14px 16px;font-size:14px;text-align:left;line-height:1.6}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:8px;background:var(--field);color:#fff;border-radius:20px;padding:22px;margin-bottom:18px;overflow:hidden}
+.land .link{color:var(--link)}
+.demo{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;text-align:left;line-height:1.6}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--field);border-radius:16px;padding:22px;margin-bottom:18px;overflow:hidden}
 .hero p{margin:0}
-.big{font:700 58px/1 var(--serif);margin:8px 0!important}
-.big small{display:block;font:500 15px "IBM Plex Sans KR",sans-serif;opacity:.88;margin-top:8px}
-.hs{font-size:14px;opacity:.9}
+.big{font:700 58px/1 var(--serif);color:var(--link);margin:8px 0!important}
+.big small{display:block;font:500 15px "IBM Plex Sans KR",sans-serif;color:var(--muted);margin-top:8px}
+.hs{font-size:14px;color:var(--muted)}
 .hero svg{width:100%;height:auto}
 .banner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:12px 16px;margin-bottom:14px;cursor:pointer;width:100%;font:inherit;color:var(--ink);text-align:left}
 .bnav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;background:var(--paper);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 .bnav button{flex:1;max-width:200px;background:none;border:0;min-height:52px;border-radius:12px;font-weight:600;color:var(--muted);cursor:pointer}
 .bnav button.on{color:var(--link);background:var(--soft)}
-.chip-btn{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600;white-space:nowrap}
+.chip-btn{background:var(--soft);color:var(--ink);border:0;border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;font-weight:600;white-space:nowrap}
 .wlist{list-style:none;margin:12px 0 0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:14px}
 .wlist li{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .wlist li:last-child{border:0}
@@ -167,16 +168,38 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;color:var(--mu
 .score{font:700 28px var(--serif);margin-right:auto}
 h2.sec{font-size:20px;margin:26px 0 12px}
 .panel .dc-h{align-items:center;flex-wrap:wrap;margin-bottom:10px}
+h3 .sub{font-weight:400;margin-left:6px;display:inline}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 16px}
+.cal-wrap{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.cal-d{display:grid;grid-template-rows:16px repeat(7,13px);gap:3px;font-size:11px;color:var(--muted);flex:none}
+.cal-m{display:grid;grid-auto-flow:column;grid-auto-columns:13px;gap:3px;height:16px;font-size:11px;color:var(--muted);white-space:nowrap}
+.cal{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:13px;gap:3px}
+.cal i,.cal-key i{display:block;width:13px;height:13px;border-radius:3px;background:var(--soft)}
+.l1{background:#c9d4fb!important}.l2{background:#8ea2f5!important}.l3{background:#4d68e6!important}.l4{background:#1f37b8!important}
+.cal-key{display:flex;align-items:center;gap:3px;justify-content:flex-end;font-size:11px;color:var(--muted);margin-top:8px}.cal-key span{margin:0 4px}
+.seg4 .c0,.legend .c0{background:var(--line)}.seg4 .c1,.legend .c1{background:var(--red)}.seg4 .c2,.legend .c2{background:var(--seg)}.seg4 .c3,.legend .c3{background:var(--field)}
+.seg4{height:14px}
+.legend{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:14px}
+.legend li{display:flex;align-items:center;gap:8px}.legend i{width:12px;height:12px;border-radius:3px;flex:none}.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+.hb{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:14px;margin:6px 0}
+.hb small{color:var(--muted)}.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.hb-t{height:12px;background:var(--soft);border-radius:99px;overflow:hidden}.hb-t i{display:block;height:100%;background:var(--field);border-radius:99px}
+.fc{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;height:140px;align-items:end}
+.fc div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center}
+.fc span{font-size:10px;color:var(--muted);min-height:14px}
+.fc i{display:block;width:100%;background:var(--field);border-radius:3px 3px 0 0;min-height:2px}
+.fc div:first-child i{background:var(--red)}
+.fc-x{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
 .dc-h .btn{flex:none}
 </style>
 
 <style>
-.study{min-height:100vh;min-height:100dvh;background:var(--field);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+.study{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
 .st-top{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .st-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st-left{font-size:14px;opacity:.88;white-space:nowrap}
-.st-meter{width:100%;max-width:560px;height:4px;background:rgba(255,255,255,.22);border-radius:9px;margin:12px 0 22px;overflow:hidden}
-.st-meter i{display:block;height:100%;background:#fff;transition:width .3s}
+.st-left{font-size:14px;color:var(--muted);white-space:nowrap}
+.st-meter{width:100%;max-width:560px;height:4px;background:var(--line);border-radius:9px;margin:12px 0 22px;overflow:hidden}
+.st-meter i{display:block;height:100%;background:var(--field);transition:width .3s}
 .card3d{width:100%;max-width:560px;height:min(56vh,420px);perspective:1400px;cursor:pointer;flex:none}
 .inner{position:relative;width:100%;height:100%}
 .fb,.flipped .ff{display:none!important}
@@ -196,11 +219,11 @@ h2.sec{font-size:20px;margin:26px 0 12px}
 .hint{position:absolute;bottom:14px;left:0;right:0;font-size:13px;color:var(--muted);margin:0}
 .ask{margin-top:auto;padding-top:14px}
 .rate{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
-.flipbtn{grid-column:1/-1;background:#fff;color:var(--field-d);min-height:58px;font-size:17px}
-.rb{border:0;border-radius:14px;min-height:66px;display:grid;place-items:center;cursor:pointer;background:#fff;color:#141a2f;padding:8px 4px;line-height:1.25}
-.rb b{font-size:15px;line-height:1.25;word-break:keep-all}.rb small{font-size:12px;color:#5a627f}
+.flipbtn{grid-column:1/-1;background:var(--field);color:#fff;min-height:58px;font-size:17px}
+.rb{border:1px solid var(--line);border-radius:14px;min-height:66px;display:grid;place-items:center;cursor:pointer;background:var(--paper);color:var(--ink);box-shadow:var(--shadow);padding:8px 4px;line-height:1.25}
+.rb b{font-size:15px;line-height:1.25;word-break:keep-all}.rb small{font-size:12px;color:var(--muted)}
 .rb.again b{color:#d62f34}.rb.hard b{color:#a85200}.rb.good b{color:#14794a}.rb.easy b{color:#2340d8}
-.keys{font-size:12px;opacity:.75;margin-top:14px}
+.keys{font-size:12px;color:var(--muted);margin-top:14px}
 @media(max-width:600px){.keys{display:none}}
 .sum{margin:auto;text-align:center;max-width:420px}
 .sum p{margin:6px 0}
@@ -248,8 +271,8 @@ const POS = ['', 'n.', 'v.', 'adj.', 'adv.', 'prep.', 'conj.', 'phr.'];
 const MODE = {choice:'뜻 고르기', spell:'철자 쓰기', mix:'섞어서'};
 const MASTER = 10; // 다음 복습까지 10일 이상이면 '익힘'
 
-const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="20" height="15" rx="2" fill="#fff" opacity=".45" transform="rotate(9 18 10)"/><rect x="4" y="10" width="22" height="16" rx="2" fill="#fff"/><rect x="4" y="13" width="22" height="1.8" fill="#e0353a"/><rect x="7" y="18" width="14" height="1.3" fill="#c3cff3"/><rect x="7" y="21.5" width="10" height="1.3" fill="#c3cff3"/></svg>`;
-const STACK = `<svg viewBox="0 0 220 170" aria-hidden="true"><rect x="40" y="42" width="150" height="100" rx="6" fill="#fff" opacity=".28" transform="rotate(-11 115 92)"/><rect x="36" y="36" width="150" height="100" rx="6" fill="#fff" opacity=".5" transform="rotate(7 111 86)"/><g transform="rotate(-2 110 92)"><rect x="34" y="46" width="160" height="104" rx="6" fill="#000" opacity=".16"/><rect x="30" y="40" width="160" height="104" rx="6" fill="#fff"/><rect x="30" y="58" width="160" height="2.2" fill="#e0353a"/><g fill="#d6e0f7"><rect x="30" y="84" width="160" height="1.2"/><rect x="30" y="104" width="160" height="1.2"/><rect x="30" y="124" width="160" height="1.2"/></g><text x="110" y="108" text-anchor="middle" font-family="Literata,Georgia,serif" font-weight="700" font-size="31" fill="#141a2f">vocab</text></g><circle cx="184" cy="42" r="17" fill="#e0353a"/><path d="M176.5 42.5l5 5 10-11" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="20" height="15" rx="2" fill="#9db0ff" transform="rotate(9 18 10)"/><rect x="4" y="10" width="22" height="16" rx="2" fill="#2340d8"/><rect x="4" y="13" width="22" height="1.8" fill="#ff6b6f"/><rect x="7" y="18" width="14" height="1.3" fill="#fff" opacity=".8"/><rect x="7" y="21.5" width="10" height="1.3" fill="#fff" opacity=".8"/></svg>`;
+const STACK = `<svg viewBox="0 0 220 170" aria-hidden="true"><rect x="40" y="42" width="150" height="100" rx="6" fill="#c9d4fb" transform="rotate(-11 115 92)"/><rect x="36" y="36" width="150" height="100" rx="6" fill="#9db0ff" transform="rotate(7 111 86)"/><g transform="rotate(-2 110 92)"><rect x="34" y="46" width="160" height="104" rx="6" fill="#141a2f" opacity=".12"/><rect x="30" y="40" width="160" height="104" rx="6" fill="#fff" stroke="#dde2ef"/><rect x="30" y="58" width="160" height="2.2" fill="#e0353a"/><g fill="#d6e0f7"><rect x="30" y="84" width="160" height="1.2"/><rect x="30" y="104" width="160" height="1.2"/><rect x="30" y="124" width="160" height="1.2"/></g><text x="110" y="108" text-anchor="middle" font-family="Literata,Georgia,serif" font-weight="700" font-size="31" fill="#141a2f">vocab</text></g><circle cx="184" cy="42" r="17" fill="#e0353a"/><path d="M176.5 42.5l5 5 10-11" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const SPK = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>`;
 
 const SAMPLE = [
@@ -529,19 +552,74 @@ function studentsView() {
 
 function studentView(sid) {
   const s = st.students.find(x => x.id === sid); if (!s) return notFound('students');
-  const P = st.progress[sid] || {}; const acc = accuracy(P);
-  const decks = st.decks.filter(d => d.assigned.includes(sid));
-  const days = [...Array(7)].map((_, i) => { const t = Date.now() - (6 - i) * DAY; return {n: P.log?.[dkey(t)] || 0, l: '일월화수목금토'[new Date(t).getDay()]}; });
-  const mx = Math.max(10, ...days.map(x => x.n));
-  const wrongs = weakWords(P, st.decks, 10).map(x => ({w: x.w, n: x.total}));
+  const P = st.progress[sid] || {}, now = Date.now();
+  const decks = st.decks.filter(d => d.assigned.includes(sid) || P.srs?.[d.id]);
+  const fd = decks.find(d => d.id === st.statDeck) || null;
+  const scope = fd ? [fd] : decks;
+  const items = []; for (const d of scope) { const sd = P.srs?.[d.id] || {}; for (const w of d.words) items.push({w, d, s: sd[w.id]}); }
+  const seen = items.filter(x => x.s?.r);
+  let c = 0, wr = 0; seen.forEach(x => { c += x.s.c || 0; wr += x.s.w || 0; });
+  const acc = c + wr ? Math.round(c * 100 / (c + wr)) : null;
+  const totalRev = Object.values(P.log || {}).reduce((a, n) => a + n, 0);
+  const studyDays30 = [...Array(30)].filter((_, i) => (P.log?.[dkey(now - i * DAY)] || 0) > 0).length;
+  const due = seen.filter(x => x.s.d <= now).length;
+
+  // 달력 (최근 18주)
+  const start = sod(now) - (new Date(now).getDay() + 7 * 17) * DAY; const cells = [];
+  for (let t = start; t <= now; t += DAY) { const k = dkey(t), n = P.log?.[k] || 0; cells.push({k, n, t}); }
+  const lv = n => !n ? 0 : n < 10 ? 1 : n < 30 ? 2 : n < 60 ? 3 : 4;
+  const months = []; for (let i = 0; i < cells.length; i += 7) { const d = new Date(cells[i].t); months.push(i === 0 || d.getDate() <= 7 ? `${d.getMonth() + 1}월` : ''); }
+
+  // 카드 상태
+  const cnt = {n: items.length - seen.length, lrn: 0, yng: 0, mat: 0};
+  seen.forEach(x => { if (x.s.i < 1) cnt.lrn++; else if (x.s.i < MASTER) cnt.yng++; else cnt.mat++; });
+  const T = items.length || 1;
+  // 앞으로 30일 복습 예정
+  const fc = Array(30).fill(0); seen.forEach(x => { const k = Math.max(0, Math.round((sod(x.s.d) - sod(now)) / DAY)); if (k < 30) fc[k]++; });
+  const fmx = Math.max(1, ...fc);
+  // 복습 간격 분포
+  const ivB = [['1일 미만', 0, 1], ['1일', 1, 2], ['2–3일', 2, 4], ['4–7일', 4, 8], ['8–14일', 8, 15], ['15–30일', 15, 31], ['31일+', 31, 1e9]].map(([l, a, b]) => [l, seen.filter(x => x.s.i >= a && x.s.i < b).length]);
+  // 난이도(ease)
+  const eB = [['매우 어려움', 0, 1.6], ['어려움', 1.6, 2.2], ['보통', 2.2, 2.6], ['쉬움', 2.6, 9]].map(([l, a, b]) => [l, seen.filter(x => x.s.e >= a && x.s.e < b).length]);
+  // 응답 버튼 (최근 30일)
+  const btn = [0, 0, 0, 0]; for (let i = 0; i < 30; i++) { const b = P.bt?.[dkey(now - i * DAY)]; if (b) for (let g = 1; g <= 4; g++) btn[g - 1] += b[g] || 0; }
+  const bsum = btn.reduce((a, n) => a + n, 0);
+  // 약한 단어
+  const tw = {}; for (const r of Object.values(P.tests || {})) for (const x of r?.wrong || []) tw[x.w] = (tw[x.w] || 0) + 1;
+  const weak = items.filter(x => x.s?.r || tw[x.w.id]).map(x => { const s = x.s || {}; const tot = (s.c || 0) + (s.w || 0);
+    return {...x, tw: tw[x.w.id] || 0, pct: tot ? Math.round((s.c || 0) * 100 / tot) : null, score: (s.w || 0) * 2 + (s.l || 0) * 2 + (tw[x.w.id] || 0) * 2 + Math.max(0, 2.5 - (s.e || 2.5)) * 4}; })
+    .filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+  const shown = st.statAll ? weak : weak.slice(0, 15);
+  const hbar = (rows, color) => { const m = Math.max(1, ...rows.map(r => r[1])); return rows.map(([l, n]) => `<div class="hb"><span>${l}</span><div class="hb-t"><i style="width:${n / m * 100}%;${color ? 'background:' + color : ''}"></i></div><b>${n}</b></div>`).join(''); };
+  const nextTxt = s => !s?.r ? '—' : s.d <= now ? '<b class="due">지금</b>' : `${Math.max(1, Math.round((sod(s.d) - sod(now)) / DAY))}일 뒤`;
   const tests = st.tests.filter(t => t.assigned?.includes(sid));
   const qn = (st.qa[sid] || []).length;
+
   return `<button class="backlink" data-go="students">← 학생 목록</button>
   <div class="head"><div><h1>${esc(s.name)}</h1><p class="sub">입장 코드 <button class="code" data-act="copy" data-v="${esc(s.code)}">${esc(s.code)}</button> · 마지막 학습 ${fmtAgo(P.last)}</p></div><button class="btn ghost danger-t" data-act="delStudent" data-sid="${esc(sid)}">학생 삭제</button></div>
-  <div class="figs"><div><b>${streak(P)}일</b><span>연속 학습</span></div><div><b>${days.reduce((a, x) => a + x.n, 0)}장</b><span>최근 7일 복습</span></div><div><b>${acc == null ? '—' : acc + '%'}</b><span>정답률 (카드 평가 기준)</span></div><div><b>${dueFor(sid)}장</b><span>지금 복습할 카드</span></div></div>
-  <section class="panel"><h3>최근 7일 복습량</h3><div class="bars">${days.map(x => `<div class="bar"><span class="bv">${x.n || ''}</span><div class="bt"><i style="height:${Math.round(x.n / mx * 100)}%"></i></div><span class="bl">${x.l}</span></div>`).join('')}</div></section>
-  <section class="panel"><h3>단어장별 진도</h3>${decks.length ? decks.map(d => { const x = deckStats(d, P.srs?.[d.id]); return `<div class="db"><div class="db-h"><span>${esc(d.title)}</span><span class="sub">익힘 ${x.mast} · 학습 중 ${x.learn} · 새 단어 ${x.n}${x.due ? ` · <b class="due">복습 ${x.due}</b>` : ''}</span></div>${seg(x)}</div>`; }).join('') : '<p class="sub">배정된 단어장이 없어요.</p>'}</section>
-  <section class="panel"><h3>자주 틀리는 단어</h3>${wrongs.length ? `<ol class="wl">${wrongs.slice(0, 10).map(x => `<li><b>${esc(x.w.en)}</b><span>${esc(x.w.ko)}</span><em>${x.n}회</em></li>`).join('')}</ol>` : '<p class="sub">아직 틀린 단어가 없어요.</p>'}</section>
+  <div class="chips" style="margin-bottom:16px"><button class="chip${fd ? '' : ' on'}" data-act="statDeck" data-id="">전체 단어장</button>${decks.map(d => `<button class="chip${fd?.id === d.id ? ' on' : ''}" data-act="statDeck" data-id="${esc(d.id)}">${esc(d.title)}</button>`).join('')}</div>
+  <div class="figs"><div><b>${streak(P)}일</b><span>연속 학습</span></div><div><b>${studyDays30}일</b><span>최근 30일 중 공부한 날</span></div><div><b>${totalRev}장</b><span>누적 복습</span></div><div><b>${acc == null ? '—' : acc + '%'}</b><span>정답률${fd ? ' (이 단어장)' : ''}</span></div><div><b>${due}장</b><span>지금 복습할 카드</span></div></div>
+
+  <section class="panel"><h3>학습 달력 <span class="sub">최근 18주 · 전체 단어장</span></h3>
+    <div class="cal-wrap"><div class="cal-d"><span></span><span>일</span><span></span><span>화</span><span></span><span>목</span><span></span><span>토</span></div>
+    <div><div class="cal-m">${months.map(m => `<span>${m}</span>`).join('')}</div><div class="cal">${cells.map(x => `<i class="l${lv(x.n)}" title="${x.k} · ${x.n}장"></i>`).join('')}</div></div></div>
+    <div class="cal-key"><span>적음</span>${[0, 1, 2, 3, 4].map(i => `<i class="l${i}"></i>`).join('')}<span>많음</span></div></section>
+
+  <div class="sgrid">
+  <section class="panel"><h3>카드 상태</h3><div class="seg seg4"><i class="c0" style="width:${cnt.n / T * 100}%"></i><i class="c1" style="width:${cnt.lrn / T * 100}%"></i><i class="c2" style="width:${cnt.yng / T * 100}%"></i><i class="c3" style="width:${cnt.mat / T * 100}%"></i></div>
+    <ul class="legend"><li><i class="c0"></i>새 단어<b>${cnt.n}</b></li><li><i class="c1"></i>배우는 중 (방금 틀림)<b>${cnt.lrn}</b></li><li><i class="c2"></i>익히는 중 (1~${MASTER - 1}일)<b>${cnt.yng}</b></li><li><i class="c3"></i>익힘 (${MASTER}일+)<b>${cnt.mat}</b></li></ul></section>
+  <section class="panel"><h3>응답 비율 <span class="sub">최근 30일</span></h3>${bsum ? hbar([['아예 모르겠음', btn[0]], ['아리송함', btn[1]], ['알고 있음', btn[2]], ['확실히 앎', btn[3]]].map(([l, n]) => [`${l} <small>${Math.round(n / bsum * 100)}%</small>`, n])) : '<p class="sub">이 통계는 업데이트 이후 학습부터 모여요.</p>'}</section>
+  <section class="panel"><h3>복습 간격</h3><p class="sub" style="margin:-6px 0 10px">다음 복습까지 남은 간격. 길수록 오래 기억하는 단어예요.</p>${hbar(ivB)}</section>
+  <section class="panel"><h3>난이도</h3><p class="sub" style="margin:-6px 0 10px">자주 모르겠다고 한 단어일수록 '어려움' 쪽으로 가요.</p>${hbar(eB, 'var(--red)')}</section>
+  </div>
+
+  <section class="panel"><h3>앞으로 30일 복습 예정</h3><div class="fc">${fc.map((n, i) => `<div title="${i ? i + '일 뒤' : '오늘(밀린 카드 포함)'} · ${n}장"><span>${n || ''}</span><i style="height:${n / fmx * 100}%"></i></div>`).join('')}</div><div class="fc-x"><span>오늘</span><span>1주</span><span>2주</span><span>3주</span><span>4주</span></div></section>
+
+  <section class="panel"><h3>약한 단어 ${weak.length}개 <span class="sub">틀린 횟수·잊어버린 횟수·난이도로 정렬</span></h3>
+  ${weak.length ? `<div class="tbl"><table class="stack"><thead><tr><th>단어</th><th>뜻</th><th>단어장</th><th>복습</th><th>틀림</th><th>잊음</th><th>시험 오답</th><th>정답률</th><th>난이도</th><th>간격</th><th>다음 복습</th></tr></thead><tbody>${shown.map(x => { const s = x.s || {}; return `<tr><td class="en">${esc(x.w.en)}</td><td>${esc(x.w.ko)}</td><td class="ex">${esc(x.d.title)}</td><td class="num">${s.r || 0}</td><td class="num${(s.w || 0) >= 3 ? ' hot' : ''}">${s.w || 0}</td><td class="num">${s.l || 0}</td><td class="num${x.tw ? ' hot' : ''}">${x.tw}</td><td class="num">${x.pct == null ? '—' : x.pct + '%'}</td><td class="num">${s.e ? Math.round(s.e * 100) + '%' : '—'}</td><td class="num">${s.r ? (s.i < 1 ? '1분' : fmtIv(s.i)) : '—'}</td><td class="num">${nextTxt(s)}</td></tr>`; }).join('')}</tbody></table></div>
+  ${weak.length > 15 ? `<p><button class="link" data-act="statAll">${st.statAll ? '15개만 보기' : `전체 ${weak.length}개 보기`}</button></p>` : ''}<p class="sub">잊음: 외웠던 단어를 다시 '아예 모르겠음'으로 누른 횟수 · 난이도: 250%가 기본, 낮을수록 어려워하는 단어</p>` : '<p class="sub">아직 틀린 단어가 없어요.</p>'}</section>
+
+  <section class="panel"><h3>공부한 단어장</h3>${decks.length ? decks.map(d => { const x = deckStats(d, P.srs?.[d.id]); const last = Math.max(0, ...Object.values(P.srs?.[d.id] || {}).map(v => v?.t || 0)); return `<div class="db"><div class="db-h"><span>${esc(d.title)}${d.assigned.includes(sid) ? '' : ' <span class="pill">배정 해제됨</span>'}</span><span class="sub">익힘 ${x.mast} · 학습 중 ${x.learn} · 새 단어 ${x.n}${x.due ? ` · <b class="due">복습 ${x.due}</b>` : ''} · 마지막 ${fmtAgo(last)}</span></div>${seg(x)}</div>`; }).join('') : '<p class="sub">배정된 단어장이 없어요.</p>'}</section>
   <section class="panel"><h3>테스트</h3>${tests.length ? tests.map(t => { const r = P.tests?.[t.id]; return `<div class="trow"><button class="link" data-go="test:${esc(t.id)}">${esc(t.title)}</button><span class="num">${r ? `${r.score} / ${r.total}` : '미응시'}</span></div>`; }).join('') : '<p class="sub">낸 테스트가 없어요.</p>'}</section>
   ${qn ? `<p><button class="link" data-go="qa">이 학생의 질문 ${qn}개 보기 →</button></p>` : ''}`;
 }
@@ -710,6 +788,7 @@ function rate(g) {
     const today = dkey(); const patch = {srs: {[ss.deckId]: {[wid]: ns}}, log: {[today]: (st.P.log?.[today] || 0) + 1}, last: Date.now()};
     if (!prev?.r) patch.nw = {[today]: {[ss.deckId]: (st.P.nw?.[today]?.[ss.deckId] || 0) + 1}};
     if (g > 1) patch.okl = {[today]: (st.P.okl?.[today] || 0) + 1};
+    patch.bt = {[today]: {[g]: (st.P.bt?.[today]?.[g] || 0) + 1}};
     patchProgress(patch);
   }
   ss.done++;
@@ -838,6 +917,8 @@ const ACT = {
 
   /* 학생 학습 */
   study(t) { startStudy(t.dataset.id); },
+  statDeck(t) { st.statDeck = t.dataset.id || null; st.statAll = false; render(); },
+  statAll() { st.statAll = !st.statAll; render(); },
   reviewWrong(t) { const id = t.dataset.id, test = st.tests.find(x => x.id === id), r = st.P.tests?.[id]; if (test && r) startStudy(test.deckId, false, 0, shuffle(r.wrong.map(x => x.w))); },
   studyMore(t) { startStudy(t.dataset.id, false, 5); },
   flip() { flip(); },
