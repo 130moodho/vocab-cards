@@ -190,6 +190,29 @@ h3 .sub{font-weight:400;margin-left:6px;display:inline}
 .fc i{display:block;width:100%;background:var(--field);border-radius:3px 3px 0 0;min-height:2px}
 .fc div:first-child i{background:var(--red)}
 .fc-x{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.gmsg{font-size:17px;margin:0 0 14px;padding:12px 14px;background:var(--soft);border-radius:12px}.gmsg b{color:var(--link)}
+.gfig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.gfig.one{grid-template-columns:minmax(0,320px);margin-top:20px}
+.gfig div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gfig i{width:10px;height:10px;border-radius:50%}.gfig span{font-size:13px;color:var(--muted)}.gfig b{grid-column:1/-1;font:700 26px/1.1 var(--serif)}
+.gfig em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--muted)}.gfig em.up{color:var(--ok);font-weight:600}.gfig em.dn{color:var(--red);font-weight:600}
+.lc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;height:170px}
+.lc-y{display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:var(--muted);text-align:right;margin:-6px 0}
+.lc-p{position:relative}.lc-p svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lc-dot{position:absolute;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--paper)}
+.lc-x{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:6px 0 4px 34px}
+.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.wkc{border:1px solid var(--line);border-left:5px solid #f2b8b9;border-radius:12px;padding:14px;display:grid;gap:10px;background:var(--paper)}
+.wkc.v2{border-left-color:#f07a7d}.wkc.v3{border-left-color:var(--red)}
+.wkc-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.wkw{font:700 22px/1.2 var(--serif);margin:0}.wkk{margin:2px 0 0;color:var(--ink);font-size:15px}
+.wkb{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;background:#fde7e7;color:#b3262a}
+.wkc.v1 .wkb{background:var(--soft);color:var(--muted)}
+.wkm{height:6px;background:var(--soft);border-radius:99px;overflow:hidden}.wkm i{display:block;height:100%;background:var(--red);border-radius:99px}
+.wkd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.wkd div{background:var(--soft);border-radius:8px;padding:6px 8px}.wkd dt{font-size:11px;color:var(--muted)}.wkd dd{margin:0;font-weight:700;font-size:15px;white-space:nowrap}.wkd small{font-weight:500;font-size:11px;margin-left:1px}
+.wkf{margin:0;font-size:12px;color:var(--muted)}
+.dday{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:4px 0 0!important}.dday b{background:var(--red);color:#fff;border-radius:8px;padding:3px 10px;font-size:15px;white-space:nowrap}.dday span{font-weight:600}
+.tmsg{grid-column:1/-1;background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:6px}.tmsg b{font-size:13px;color:var(--link)}.tmsg p{margin:4px 0 0!important;white-space:pre-wrap}
 .dc-h .btn{flex:none}
 </style>
 
@@ -575,7 +598,44 @@ function studentsView() {
   }).join('')}</tbody></table></div>` : `<p class="empty">아직 학생이 없어요.</p>`}`;
 }
 
-function statsParts(P, allDecks, filterId) {
+/* 성장 그래프: 학습한 단어·아는 단어·익힌 단어, 7일 평균 정답률 */
+function kmNow(P, decks) { let k = 0, m = 0; for (const d of decks) { const sd = P.srs?.[d.id] || {}; for (const w of d.words) { const s = sd[w.id]; if (s?.r && s.i >= 1) { k++; if (s.i >= MASTER) m++; } } } return {k, m}; }
+function growthData(P, decks) {
+  const now = Date.now(), N = 30, keys = [...Array(N)].map((_, i) => dkey(now - (N - 1 - i) * DAY));
+  const nwDay = k => Object.values(P.nw?.[k] || {}).reduce((a, n) => a + n, 0);
+  let base = 0; for (const k of Object.keys(P.nw || {})) if (k < keys[0]) base += nwDay(k);
+  const started = []; let run = base; for (const k of keys) { run += nwDay(k); started.push(run); }
+  const hk = Object.keys(P.hist || {}).sort(), live = kmNow(P, decks);
+  const snap = k => { if (k === keys[N - 1]) return live; let v = null; for (const h of hk) { if (h <= k) v = P.hist[h]; else break; } return v; };
+  const known = keys.map(k => snap(k)?.k ?? null), mast = keys.map(k => snap(k)?.m ?? null);
+  const acc = keys.map((k, i) => { let n = 0, ok = 0; for (let j = Math.max(0, i - 6); j <= i; j++) { const kk = keys[j]; if (P.okl && kk in P.okl) { n += P.log?.[kk] || 0; ok += P.okl[kk]; } } return n ? Math.round(ok / n * 100) : null; });
+  return {keys, started, known, mast, acc, live};
+}
+function lineChart(series, max, unit) {
+  const W = 300, H = 100, n = series[0].v.length, X = i => i / (n - 1) * W, Y = v => H - v / max * H;
+  const path = v => { let d = '', pen = false; v.forEach((y, i) => { if (y == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(y).toFixed(1)} `; pen = true; }); return d; };
+  const area = s => { const pts = s.v.map((y, i) => y == null ? null : [X(i), Y(y)]).filter(Boolean); return pts.length > 1 ? `<path d="M${pts[0][0]} ${H} ${pts.map(p => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')} L${pts[pts.length - 1][0]} ${H}Z" fill="${s.c}" opacity=".10"/>` : ''; };
+  const dots = series.map(s => { const i = s.v.map((y, j) => y == null ? -1 : j).filter(j => j >= 0).pop(); return i == null || i < 0 ? '' : `<span class="lc-dot" style="left:${X(i) / W * 100}%;top:${Y(s.v[i]) / H * 100}%;background:${s.c}"></span>`; }).join('');
+  return `<div class="lc"><div class="lc-y"><span>${max}${unit}</span><span>${Math.round(max / 2)}${unit}</span><span>0</span></div><div class="lc-p"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><g stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"><line x1="0" x2="${W}" y1="0" y2="0" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="50" y2="50" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${H}" y2="${H}" vector-effect="non-scaling-stroke"/></g>${series.map(area).join('')}${series.map(s => `<path d="${path(s.v)}" fill="none" stroke="${s.c}" stroke-width="${s.w || 2.5}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"${s.dash ? ' stroke-dasharray="4 4"' : ''}/>`).join('')}</svg>${dots}</div></div><div class="lc-x"><span>30일 전</span><span>2주 전</span><span>오늘</span></div>`;
+}
+function growthHTML(P, decks, mine) {
+  const G = growthData(P, decks), L = G.keys.length - 1, wk = L - 7;
+  const at = (a, i) => { for (let j = i; j >= 0; j--) if (a[j] != null) return a[j]; return null; };
+  const dK = G.live.k - (at(G.known, wk) ?? (G.started[wk] != null ? 0 : 0)), dM = G.live.m - (at(G.mast, wk) ?? 0), dS = G.started[L] - G.started[wk];
+  const aNow = at(G.acc, L), aWk = at(G.acc, wk), dA = aNow != null && aWk != null ? aNow - aWk : null;
+  const who = mine ? '' : '이 학생은 ';
+  const msg = dK > 0 ? `${who}이번 주에 아는 단어가 <b>${dK}개</b> 늘었어요!` : dA > 0 ? `${who}정답률이 지난주보다 <b>${dA}%p</b> 올랐어요!` : dS > 0 ? `${who}이번 주에 새 단어 <b>${dS}개</b>를 시작했어요.` : streak(P) ? `<b>${streak(P)}일째</b> 공부 중이에요. 오늘도 이어가 볼까요?` : '오늘 몇 장만 넘겨도 그래프가 올라가요.';
+  const cmax = Math.max(10, ...G.started, ...G.known.filter(v => v != null)); const nice = Math.ceil(cmax / 10) * 10;
+  const chg = v => v > 0 ? `<em class="up">+${v} 이번 주</em>` : v < 0 ? `<em class="dn">${v} 이번 주</em>` : '<em>이번 주 변화 없음</em>';
+  return `<section class="panel grow"><h3>${mine ? '나의 성장' : '성장 그래프'} <span class="sub">최근 30일</span></h3><p class="gmsg">${msg}</p>
+  <div class="gfig"><div><i style="background:var(--seg)"></i><span>학습한 단어</span><b>${G.started[L]}</b>${chg(dS)}</div><div><i style="background:var(--field)"></i><span>아는 단어</span><b>${G.live.k}</b>${chg(dK)}</div><div><i style="background:var(--ok)"></i><span>완벽히 익힌 단어</span><b>${G.live.m}</b>${chg(dM)}</div></div>
+  ${lineChart([{v: G.started, c: 'var(--seg)', w: 2, dash: true}, {v: G.known, c: 'var(--field)'}, {v: G.mast, c: 'var(--ok)'}], nice, '')}
+  <p class="sub">아는 단어: 한 번 이상 맞혀서 다음 복습이 1일 이상 남은 단어 · 완벽히 익힌 단어: 다음 복습까지 ${MASTER}일 이상 남은 단어</p>
+  <div class="gfig one"><div><i style="background:var(--red)"></i><span>정답률 (7일 평균)</span><b>${aNow == null ? '—' : aNow + '%'}</b>${dA == null ? '' : dA > 0 ? `<em class="up">+${dA}%p</em>` : dA < 0 ? `<em class="dn">${dA}%p</em>` : '<em>변화 없음</em>'}</div></div>
+  ${G.acc.some(v => v != null) ? lineChart([{v: G.acc, c: 'var(--red)'}], 100, '%') : '<p class="sub">카드를 평가하면 정답률 그래프가 그려지기 시작해요.</p>'}</section>`;
+}
+
+function statsParts(P, allDecks, filterId, mine) {
   const now = Date.now();
   const decks = allDecks;
   const fd = decks.find(d => d.id === filterId) || null;
@@ -604,7 +664,7 @@ function statsParts(P, allDecks, filterId) {
   const weak = items.filter(x => x.s?.r || tw[x.w.id]).map(x => { const s = x.s || {}; const tot = (s.c || 0) + (s.w || 0);
     return {...x, tw: tw[x.w.id] || 0, pct: tot ? Math.round((s.c || 0) * 100 / tot) : null, score: (s.w || 0) * 2 + (s.l || 0) * 2 + (tw[x.w.id] || 0) * 2 + Math.max(0, 2.5 - (s.e || 2.5)) * 4}; })
     .filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-  const shown = st.statAll ? weak : weak.slice(0, 15);
+  const shown = st.statAll ? weak : weak.slice(0, 12);
   const hbar = (rows, color) => { const m = Math.max(1, ...rows.map(r => r[1])); return rows.map(([l, n]) => `<div class="hb"><span>${l}</span><div class="hb-t"><i style="width:${n / m * 100}%;${color ? 'background:' + color : ''}"></i></div><b>${n}</b></div>`).join(''); };
   const nextTxt = s => !s?.r ? '—' : s.d <= now ? '<b class="due">지금</b>' : `${Math.max(1, Math.round((sod(s.d) - sod(now)) / DAY))}일 뒤`;
   return {
@@ -620,9 +680,14 @@ function statsParts(P, allDecks, filterId) {
     iv: `<section class="panel"><h3>복습 간격</h3><p class="sub" style="margin:-6px 0 10px">다음 복습까지 남은 간격. 길수록 오래 기억하는 단어예요.</p>${hbar(ivB)}</section>`,
     ease: `<section class="panel"><h3>난이도</h3><p class="sub" style="margin:-6px 0 10px">자주 모르겠다고 한 단어일수록 '어려움' 쪽으로 가요.</p>${hbar(eB, 'var(--red)')}</section>`,
     fc: `<section class="panel"><h3>앞으로 30일 복습 예정</h3><div class="fc">${fc.map((n, i) => `<div title="${i ? i + '일 뒤' : '오늘(밀린 카드 포함)'} · ${n}장"><span>${n || ''}</span><i style="height:${n / fmx * 100}%"></i></div>`).join('')}</div><div class="fc-x"><span>오늘</span><span>1주</span><span>2주</span><span>3주</span><span>4주</span></div></section>`,
-    weak: `<section class="panel"><h3>약한 단어 ${weak.length}개 <span class="sub">틀린 횟수·잊어버린 횟수·난이도로 정렬</span></h3>
-  ${weak.length ? `<div class="tbl"><table class="stack"><thead><tr><th>단어</th><th>뜻</th><th>단어장</th><th>복습</th><th>틀림</th><th>잊음</th><th>시험 오답</th><th>정답률</th><th>난이도</th><th>간격</th><th>다음 복습</th></tr></thead><tbody>${shown.map(x => { const s = x.s || {}; return `<tr><td class="en">${term(x.w)}</td><td>${esc(x.w.ko)}</td><td class="ex">${esc(x.d.title)}</td><td class="num">${s.r || 0}</td><td class="num${(s.w || 0) >= 3 ? ' hot' : ''}">${s.w || 0}</td><td class="num">${s.l || 0}</td><td class="num${x.tw ? ' hot' : ''}">${x.tw}</td><td class="num">${x.pct == null ? '—' : x.pct + '%'}</td><td class="num">${s.e ? Math.round(s.e * 100) + '%' : '—'}</td><td class="num">${s.r ? (s.i < 1 ? '1분' : fmtIv(s.i)) : '—'}</td><td class="num">${nextTxt(s)}</td></tr>`; }).join('')}</tbody></table></div>
-  ${weak.length > 15 ? `<p><button class="link" data-act="statAll">${st.statAll ? '15개만 보기' : `전체 ${weak.length}개 보기`}</button></p>` : ''}<p class="sub">잊음: 외웠던 단어를 다시 '아예 모르겠음'으로 누른 횟수 · 난이도: 250%가 기본, 낮을수록 어려워하는 단어</p>` : '<p class="sub">아직 틀린 단어가 없어요.</p>'}</section>`
+    weak: `<section class="panel"><h3>약한 단어 ${weak.length}개 <span class="sub">더 약한 단어부터</span></h3>
+  ${weak.length ? `<div class="wk">${shown.map(x => { const s = x.s || {}, sev = Math.max(8, Math.round(x.score / weak[0].score * 100)), lv = sev >= 67 ? 3 : sev >= 34 ? 2 : 1;
+    return `<article class="wkc v${lv}"><div class="wkc-h"><div><p class="wkw">${term(x.w)}</p><p class="wkk">${esc(x.w.ko)}</p></div><span class="wkb">${['', '조금 약함', '약함', '매우 약함'][lv]}</span></div>
+    <div class="wkm"><i style="width:${sev}%"></i></div>
+    <dl class="wkd"><div><dt>틀림</dt><dd>${s.w || 0}<small>회</small></dd></div><div><dt>정답률</dt><dd>${x.pct == null ? '—' : x.pct + '<small>%</small>'}</dd></div><div><dt>시험 오답</dt><dd>${x.tw}<small>회</small></dd></div><div><dt>다음 복습</dt><dd>${nextTxt(s)}</dd></div></dl>
+    <p class="wkf">${esc(x.d.title)} · 복습 ${s.r || 0}회 · 잊음 ${s.l || 0}회${s.e ? ` · 난이도 ${Math.round(s.e * 100)}%` : ''}</p></article>`; }).join('')}</div>
+  ${weak.length > 12 ? `<p><button class="link" data-act="statAll">${st.statAll ? '12개만 보기' : `전체 ${weak.length}개 보기`}</button></p>` : ''}<p class="sub">잊음: 외웠던 단어를 다시 '아예 모르겠음'으로 누른 횟수 · 난이도: 250%가 기본, 낮을수록 어려워하는 단어</p>` : '<p class="sub">아직 틀린 단어가 없어요.</p>'}</section>`,
+    growth: growthHTML(P, scope, mine)
   };
 }
 
@@ -635,7 +700,8 @@ function studentView(sid) {
   const qn = (st.qa[sid] || []).length;
   return `<button class="backlink" data-go="students">← 학생 목록</button>
   <div class="head"><div><h1>${esc(s.name)}</h1><p class="sub">입장 코드 <button class="code" data-act="copy" data-v="${esc(s.code)}">${esc(s.code)}</button> · 마지막 학습 ${fmtAgo(P.last)}</p></div><button class="btn ghost danger-t" data-act="delStudent" data-sid="${esc(sid)}">학생 삭제</button></div>
-  ${X.chips}${X.figs}${X.cal}
+  ${noteForm(s)}
+  ${X.chips}${X.growth}${X.figs}${X.cal}
   <div class="sgrid">${X.state}${X.resp}${X.iv}${X.ease}</div>
   ${X.fc}${X.weak}
   <section class="panel"><h3>공부한 단어장</h3>${decks.length ? decks.map(d => { const x = deckStats(d, P.srs?.[d.id]); const last = Math.max(0, ...Object.values(P.srs?.[d.id] || {}).map(v => v?.t || 0)); return `<div class="db"><div class="db-h"><span>${esc(d.title)}${d.assigned.includes(sid) ? '' : ' <span class="pill">배정 해제됨</span>'}</span><span class="sub">익힘 ${x.mast} · 학습 중 ${x.learn} · 새 단어 ${x.n}${x.due ? ` · <b class="due">복습 ${x.due}</b>` : ''} · 마지막 ${fmtAgo(last)}</span></div>${seg(x)}</div>`; }).join('') : '<p class="sub">배정된 단어장이 없어요.</p>'}</section>
@@ -643,10 +709,17 @@ function studentView(sid) {
   ${qn ? `<p><button class="link" data-go="qa">이 학생의 질문 ${qn}개 보기 →</button></p>` : ''}`;
 }
 
+function noteForm(s) {
+  return `<form class="panel" data-submit="saveNote" data-sid="${esc(s.id)}"><h3>학생 홈에 보일 안내</h3>
+  <div class="fgrid"><label>중요 시험 이름<input name="en" value="${esc(s.exam?.name || '')}" placeholder="예: 2학기 기말고사"></label><label>시험 날짜<input type="date" name="ed" value="${esc(s.exam?.date || '')}"></label></div>
+  <label>선생님 한마디<textarea name="msg" rows="2" placeholder="예: 이번 주는 매일 20장씩! 화이팅">${esc(s.msg || '')}</textarea></label>
+  <div class="row end" style="margin-top:10px"><label class="inline" style="margin:0"><input type="checkbox" name="all" style="width:18px;min-height:0;height:18px"> 모든 학생에게 똑같이 적용</label><button class="btn">저장</button></div></form>`;
+}
+
 function sStatsView() {
-  const X = statsParts(st.P, st.decks, st.statDeck);
+  const X = statsParts(st.P, st.decks, st.statDeck, true);
   return `<div class="head"><div><h1>나의 학습 기록</h1><p class="sub">언제 얼마나 공부했는지, 어떤 단어가 약한지 확인해 보세요.</p></div></div>
-  ${X.chips}${X.figs}${X.cal}<div class="sgrid">${X.state}${X.ease}</div>${X.weak}`;
+  ${X.chips}${X.growth}${X.figs}${X.cal}<div class="sgrid">${X.state}${X.ease}</div>${X.weak}`;
 }
 
 function testsView() {
@@ -715,11 +788,17 @@ function studentShell() {
   <nav class="bnav">${tabs.map(([k, l, b]) => `<button class="${base === k ? 'on' : ''}" data-go="${k}">${l}${b ? `<i class="badge">${b}</i>` : ''}</button>`).join('')}</nav>`;
 }
 
+function ddayHTML(ex) {
+  if (!ex?.date || !ex?.name) return '';
+  const [y, m, d] = ex.date.split('-').map(Number), n = Math.round((new Date(y, m - 1, d).getTime() - sod()) / DAY);
+  if (n < 0) return '';
+  return `<p class="dday"><b>${n ? 'D-' + n : 'D-DAY'}</b><span>${esc(ex.name)} · ${m}/${d}</span></p>`;
+}
 function homeView() {
   const P = st.P; let due = 0, nw = 0;
   const rows = st.decks.map(d => { const x = deckStats(d, P.srs?.[d.id]); const nl = Math.min(newLeft(d, P), x.n); due += x.due; nw += nl; return {d, x, nl}; });
   const nt = st.tests.filter(t => !P.tests?.[t.id]).length;
-  return `<section class="hero"><div><p>${esc(st.meDoc?.name || '')} 학생, 안녕하세요</p><p class="big">${due + nw}<small>오늘 볼 카드</small></p><p class="hs">오늘 ${P.log?.[dkey()] || 0}장 복습 · 연속 ${streak(P)}일째</p></div>${STACK}</section>
+  return `<section class="hero"><div><p>${esc(st.meDoc?.name || '')} 학생, 안녕하세요</p><p class="big">${due + nw}<small>오늘 볼 카드</small></p><p class="hs">오늘 ${P.log?.[dkey()] || 0}장 복습 · 연속 ${streak(P)}일째</p></div>${STACK}${ddayHTML(st.meDoc?.exam)}${st.meDoc?.msg ? `<div class="tmsg"><b>선생님 한마디</b><p>${esc(st.meDoc.msg)}</p></div>` : ''}</section>
   ${nt ? `<button class="banner" data-go="stests"><span><b>새 테스트 ${nt}개</b>가 있어요</span><span>풀러 가기 →</span></button>` : ''}
   ${rows.length ? rows.map(({d, x, nl}) => `<article class="dcard"><div class="dc-h"><h3>${esc(d.title)}</h3><span class="sub">${x.total}단어</span></div>${seg(x)}<p class="sub" style="margin:0">익힘 ${x.mast} · 학습 중 ${x.learn} · 새 단어 ${x.n}</p>
     <div class="row">${x.due + nl ? `<button class="btn" data-act="study" data-id="${esc(d.id)}">학습 시작 <small>복습 ${x.due} · 새 ${nl}</small></button>` : `<button class="btn" disabled>오늘 분량 끝</button>${x.n ? `<button class="btn ghost" data-act="studyMore" data-id="${esc(d.id)}">새 단어 5개 더</button>` : ''}`}<button class="btn ghost" data-go="words:${esc(d.id)}">단어 목록</button></div></article>`).join('')
@@ -815,12 +894,19 @@ function rate(g) {
     if (g > 1) patch.okl = {[today]: (st.P.okl?.[today] || 0) + 1};
     patch.bt = {[today]: {[g]: (st.P.bt?.[today]?.[g] || 0) + 1}};
     patchProgress(patch);
+    patchProgress({hist: {[today]: kmNow(st.P, st.decks)}});
   }
   ss.done++;
   if (g === 1) ss.queue.splice(Math.min(3, ss.queue.length), 0, wid); else ss.good++;
   ss.flipped = false; render();
 }
-function speak(t, lang = 'en-US') { try { const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { toast('이 기기에서는 발음 듣기를 쓸 수 없어요'); } }
+let VOICES = [];
+const loadVoices = () => { try { VOICES = speechSynthesis.getVoices(); } catch {} };
+try { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch {}
+const pickVoice = lang => { const n = v => v.lang.replace('_', '-'), vs = VOICES.filter(v => n(v).toLowerCase().startsWith(lang.slice(0, 2))); return vs.find(v => v.localService && n(v) === lang) || vs.find(v => v.localService) || vs.find(v => n(v) === lang) || vs[0] || null; };
+let warmed = false;
+addEventListener('pointerdown', () => { if (warmed) return; warmed = true; try { loadVoices(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {} }, {passive: true});
+function speak(t, lang = 'en-US') { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = lang; const v = pickVoice(lang); if (v) u.voice = v; u.rate = .9; speechSynthesis.speak(u); } catch { toast('이 기기에서는 발음 듣기를 쓸 수 없어요'); } }
 
 /* 테스트 풀기 */
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
@@ -948,6 +1034,12 @@ const ACT = {
   study(t) { startStudy(t.dataset.id); },
   statDeck(t) { st.statDeck = t.dataset.id || null; st.statAll = false; render(); },
   statAll() { st.statAll = !st.statAll; render(); },
+  async saveNote(f) {
+    const name = f.en.value.trim(), date = f.ed.value, data = {exam: name && date ? {name, date} : null, msg: f.msg.value.trim()};
+    const targets = f.all.checked ? st.students : st.students.filter(x => x.id === f.dataset.sid);
+    for (const x of targets) { Object.assign(x, data); await W.merge('students/' + x.id, data); }
+    toast(f.all.checked ? `학생 ${targets.length}명에게 저장했어요` : '저장했어요 — 학생 홈에 바로 보여요'); render();
+  },
   reviewWrong(t) { const id = t.dataset.id, test = st.tests.find(x => x.id === id), r = st.P.tests?.[id]; if (test && r) startStudy(test.deckId, false, 0, shuffle(r.wrong.map(x => x.w))); },
   studyMore(t) { startStudy(t.dataset.id, false, 5); },
   flip() { flip(); },
