@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161b31" media="(prefers-color-scheme: dark)">
-<title>단어 카드</title>
+<title>산소, 물, 밥, 단어</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
@@ -236,6 +236,8 @@ h3 .sub{font-weight:400;margin-left:6px;display:inline}
 .ex{font:italic 400 17px/1.5 var(--serif);color:var(--muted);margin:4px 0}
 .memo{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:15px;text-align:left;margin:10px 0 0;width:100%}
 .memo b{color:var(--red);margin-right:6px}
+.donepill{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;background:var(--soft);color:var(--muted);font-weight:600;font-size:14px}
+.tag.pr{color:var(--link);border-color:var(--link)}
 .tag{position:absolute;top:14px;left:14px;font-size:12px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:2px 8px}
 .pos{color:var(--muted);font:italic 400 16px var(--serif)}
 .rd{color:var(--muted);font:500 15px 'Noto Sans JP',var(--serif);font-style:normal}
@@ -522,7 +524,7 @@ function landingView() {
   if (st.tLogin) return `<section class="land"><div class="land-in">${STACK}<h1>선생님 로그인</h1><p>선생님 계정은 하나만 있으면 돼요.</p>
     <form class="join" data-submit="tLogin"><label>이메일<input name="email" type="email" autocomplete="username" required></label><label>비밀번호 (6자 이상)<input name="pw" type="password" autocomplete="current-password" minlength="6" required></label><button class="btn" value="login">로그인</button><button class="btn ghost" value="create">처음이에요 — 계정 만들기</button></form>
     <p style="margin-top:16px"><button class="link" data-act="tLoginOff">← 학생 입장으로</button></p></div></section>`;
-  return `<section class="land"><div class="land-in">${STACK}<h1>단어 카드</h1><p>선생님께 받은 학생 코드를 입력하세요.</p>
+  return `<section class="land"><div class="land-in">${STACK}<h1>산소, 물, 밥, 단어</h1><p>선생님께 받은 학생 코드를 입력하세요.</p>
     <form class="join" data-submit="join"><input name="code" maxlength="6" placeholder="코드 6자리" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="학생 코드" required><button class="btn">입장하기</button></form>
     ${S.demo ? `<div class="demo"><b>체험 모드</b> — 아직 Firebase를 연결하지 않아서 데이터가 이 브라우저에만 저장돼요. 선생님 화면에서 학생을 만든 뒤 <b>새 탭</b>에서 그 코드로 입장하면, 두 화면이 실시간으로 이어지는 걸 볼 수 있어요.<div class="row" style="margin-top:10px"><button class="btn light" data-act="demoTeacher">선생님으로 시작</button></div></div>`
       : `<p style="margin-top:18px"><button class="link" data-act="tLoginOn">선생님이신가요? 로그인</button></p>`}
@@ -543,7 +545,7 @@ function teacherShell() {
   const tabs = [['decks', '단어장'], ['students', '학생'], ['tests', '테스트'], ['qa', '질문', unans], ['settings', '설정']];
   const body = v === 'decks' ? decksView() : v === 'deck' ? deckView(param) : v === 'students' ? studentsView() : v === 'student' ? studentView(param)
     : v === 'tests' ? testsView() : v === 'test' ? testView(param) : v === 'qa' ? tQaView() : settingsView();
-  return `<header class="top"><div class="top-in"><div class="brand">${LOGO}<span>단어 카드</span><span class="role">선생님${S.demo ? ' · 체험 모드' : ''}</span></div>
+  return `<header class="top"><div class="top-in"><div class="brand">${LOGO}<span>산소, 물, 밥, 단어</span><span class="role">선생님${S.demo ? ' · 체험 모드' : ''}</span></div>
     <nav class="tabs">${tabs.map(([k, l, b]) => `<button class="tab${base === k ? ' on' : ''}" data-go="${k}">${l}${b ? `<i class="badge">${b}</i>` : ''}</button>`).join('')}</nav></div></header>
     ${st.permErr ? `<div class="alert">아직 선생님 권한이 없어요. <b>설정</b> 탭의 UID를 firestore.rules에 넣고 Firebase 콘솔에서 게시해 주세요.</div>` : ''}
     <main class="wrap">${body}</main>`;
@@ -783,7 +785,7 @@ function studentShell() {
   const base = v === 'words' ? 'home' : v === 'result' ? 'stests' : v;
   const tabs = [['home', '학습'], ['sstats', '기록'], ['stests', '테스트', newTests], ['sqa', '질문', unseen()]];
   const body = v === 'words' ? wordsView(param) : v === 'stests' ? sTestsView() : v === 'result' ? resultView(param) : v === 'sqa' ? sQaView() : v === 'sstats' ? sStatsView() : homeView();
-  return `<header class="top slim"><div class="top-in"><div class="brand">${LOGO}<span>단어 카드</span></div><button class="chip-btn" data-act="logout">나가기</button></div></header>
+  return `<header class="top slim"><div class="top-in"><div class="brand">${LOGO}<span>산소, 물, 밥, 단어</span></div><button class="chip-btn" data-act="logout">나가기</button></div></header>
   <main class="wrap narrow">${body}</main>
   <nav class="bnav">${tabs.map(([k, l, b]) => `<button class="${base === k ? 'on' : ''}" data-go="${k}">${l}${b ? `<i class="badge">${b}</i>` : ''}</button>`).join('')}</nav>`;
 }
@@ -801,7 +803,7 @@ function homeView() {
   return `<section class="hero"><div><p>${esc(st.meDoc?.name || '')} 학생, 안녕하세요</p><p class="big">${due + nw}<small>오늘 볼 카드</small></p><p class="hs">오늘 ${P.log?.[dkey()] || 0}장 복습 · 연속 ${streak(P)}일째</p></div>${STACK}${ddayHTML(st.meDoc?.exam)}${st.meDoc?.msg ? `<div class="tmsg"><b>선생님 한마디</b><p>${esc(st.meDoc.msg)}</p></div>` : ''}</section>
   ${nt ? `<button class="banner" data-go="stests"><span><b>새 테스트 ${nt}개</b>가 있어요</span><span>풀러 가기 →</span></button>` : ''}
   ${rows.length ? rows.map(({d, x, nl}) => `<article class="dcard"><div class="dc-h"><h3>${esc(d.title)}</h3><span class="sub">${x.total}단어</span></div>${seg(x)}<p class="sub" style="margin:0">익힘 ${x.mast} · 학습 중 ${x.learn} · 새 단어 ${x.n}</p>
-    <div class="row">${x.due + nl ? `<button class="btn" data-act="study" data-id="${esc(d.id)}">학습 시작 <small>복습 ${x.due} · 새 ${nl}</small></button>` : `<button class="btn" disabled>오늘 분량 끝</button>${x.n ? `<button class="btn ghost" data-act="studyMore" data-id="${esc(d.id)}">새 단어 5개 더</button>` : ''}`}<button class="btn ghost" data-go="words:${esc(d.id)}">단어 목록</button></div></article>`).join('')
+    <div class="row">${x.due + nl ? `<button class="btn" data-act="study" data-id="${esc(d.id)}">학습 시작 <small>복습 ${x.due} · 새 ${nl}</small></button>` : `<span class="donepill">오늘 분량 끝</span><button class="btn" data-act="practice" data-id="${esc(d.id)}" ${x.total - x.n ? '' : 'disabled'}>복습 모드</button>${x.n ? `<button class="btn ghost" data-act="studyMore" data-id="${esc(d.id)}">새 단어 5개 더</button>` : ''}`}${x.due + nl && x.total - x.n ? `<button class="btn ghost" data-act="practice" data-id="${esc(d.id)}">복습 모드</button>` : ''}<button class="btn ghost" data-go="words:${esc(d.id)}">단어 목록</button></div></article>`).join('')
     : `<p class="empty">선생님이 단어장을 배정하면 여기에 나타나요.</p>`}`;
 }
 
@@ -844,37 +846,41 @@ function sQaView() {
 }
 
 /* 학습 세션 (선생님 미리보기 겸용) */
-function startStudy(deckId, preview = false, extra = 0, only = null) {
+function startStudy(deckId, preview = false, extra = 0, only = null, practice = false) {
   const d = findDeck(deckId); if (!d) return;
   const srs = preview ? {} : (st.P.srs?.[deckId] || {}); const now = Date.now();
   let queue;
   if (only) queue = only.filter(id => d.words.some(w => w.id === id));
-  else {
+  else if (practice) {
+    const real = st.P.srs?.[deckId] || {}, seen = d.words.filter(w => real[w.id]?.r);
+    const weak = w => { const s = real[w.id]; return (s.w || 0) * 2 + (s.l || 0) * 2 + (2.5 - (s.e || 2.5)) * 4 + (s.i < 1 ? 3 : 0); };
+    queue = shuffle(seen).sort((a, b) => weak(b) - weak(a)).map(w => w.id);
+  } else {
     const due = d.words.filter(w => srs[w.id]?.r && srs[w.id].d <= now).sort((a, b) => srs[a.id].d - srs[b.id].d).map(w => w.id);
     const fresh = d.words.filter(w => !srs[w.id]?.r).map(w => w.id).slice(0, preview ? 1e4 : newLeft(d, st.P) + extra);
     queue = [...due, ...fresh];
   }
-  st.session = {deckId, queue, flipped: false, done: 0, good: 0, preview, srs: {}, back: st.view};
+  st.session = {deckId, queue, flipped: false, done: 0, good: 0, preview: preview || practice, practice, srs: {}, back: st.view};
   st.view = 'study'; render(); scrollTo(0, 0);
 }
 function curSrs() { const ss = st.session; return ss.preview ? ss.srs : (st.P.srs?.[ss.deckId] || {}); }
 function rateHTML() {
   const ss = st.session; if (!ss.flipped) return `<button class="btn flipbtn" data-act="flip">뜻 보기</button>`;
   const cur = curSrs()[ss.queue[0]];
-  return [['아예 모르겠음', 'again'], ['아리송함', 'hard'], ['알고 있음', 'good'], ['확실히 앎', 'easy']].map(([l, c], i) => `<button class="rb ${c}" data-act="rate" data-g="${i + 1}"><b>${l}</b><small>${i ? fmtIv(schedule(cur, i + 1).i) : '1분 뒤'}</small></button>`).join('');
+  return [['아예 모르겠음', 'again'], ['아리송함', 'hard'], ['알고 있음', 'good'], ['확실히 앎', 'easy']].map(([l, c], i) => `<button class="rb ${c}" data-act="rate" data-g="${i + 1}"><b>${l}</b><small>${ss.practice ? (i ? '다음 단어' : '조금 뒤 다시') : i ? fmtIv(schedule(cur, i + 1).i) : '1분 뒤'}</small></button>`).join('');
 }
 function studyView() {
   const ss = st.session, d = findDeck(ss.deckId);
-  const top = `<div class="st-top"><button class="chip-btn" data-act="endStudy">← 그만하기</button><span class="st-title">${esc(d?.title || '')}${ss.preview ? ' · 미리보기' : ''}</span><span class="st-left">${ss.queue.length}장 남음</span></div>`;
-  if (!d || !ss.queue.length) return `<div class="study">${top}<div class="sum">${STACK}<p class="big">${ss.done}<small>장 복습했어요</small></p><p>${ss.done ? `한 번에 맞힌 비율 ${Math.round(ss.good / ss.done * 100)}%` : ''}</p><p style="opacity:.85">${ss.preview ? '미리보기라 기록되지 않았어요.' : '오늘 분량을 마쳤어요. 내일 또 만나요!'}</p><p style="margin-top:18px"><button class="btn light" data-act="endStudy">돌아가기</button></p></div></div>`;
+  const top = `<div class="st-top"><button class="chip-btn" data-act="endStudy">← 그만하기</button><span class="st-title">${esc(d?.title || '')}${ss.practice ? ' · 복습 모드' : ss.preview ? ' · 미리보기' : ''}</span><span class="st-left">${ss.queue.length}장 남음</span></div>`;
+  if (!d || !ss.queue.length) return `<div class="study">${top}<div class="sum">${STACK}<p class="big">${ss.done}<small>장 복습했어요</small></p><p>${ss.done ? `한 번에 맞힌 비율 ${Math.round(ss.good / ss.done * 100)}%` : ''}</p><p style="opacity:.85">${ss.practice ? '복습 모드라 학습 기록에는 반영되지 않았어요.' : ss.preview ? '미리보기라 기록되지 않았어요.' : '오늘 분량을 마쳤어요. 내일 또 만나요!'}</p><p class="row" style="margin-top:18px;justify-content:center">${st.role === 'student' && d && Object.keys(st.P.srs?.[d.id] || {}).length ? `<button class="btn ghost" data-act="practice" data-id="${esc(d.id)}">${ss.practice ? '한 번 더 복습' : '복습 모드로 더 하기'}</button>` : ''}<button class="btn light" data-act="endStudy">돌아가기</button></p></div></div>`;
   const w = d.words.find(x => x.id === ss.queue[0]);
   if (!w) { ss.queue.shift(); return studyView(); }
   const isNew = !curSrs()[w.id]?.r;
   const pct = ss.done / (ss.done + ss.queue.length) * 100;
   return `<div class="study">${top}<div class="st-meter"><i style="width:${pct}%"></i></div>
   <div class="card3d${ss.flipped ? ' flipped' : ''}" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="inner">
-    <div class="face ff">${isNew ? '<span class="tag">새 단어</span>' : ''}<span class="pos">${esc(w.pos)}</span><p class="word">${esc(w.en)}</p><button class="spk" data-act="speak" data-v="${esc(w.rd || w.en)}" data-l="${isJa(d) ? 'ja-JP' : 'en-US'}" aria-label="발음 듣기">${SPK}</button><p class="hint">탭해서 뜻 보기</p></div>
-    <div class="face fb"><p class="word sm">${esc(w.en)} <span class="pos">${esc(w.pos)}</span></p>${w.rd ? `<p class="rd big">${esc(w.rd)}</p>` : ''}<button class="spk" data-act="speak" data-v="${esc(w.rd || w.en)}" data-l="${isJa(d) ? 'ja-JP' : 'en-US'}" aria-label="발음 듣기" style="margin:0">${SPK}</button><p class="mean">${esc(w.ko)}</p>${w.ex ? `<p class="ex">${esc(w.ex)}</p>` : ''}${w.memo ? `<p class="memo"><b>선생님 메모</b>${esc(w.memo)}</p>` : ''}${ss.preview ? '' : `<button class="link ask" data-act="askWord" data-wid="${esc(w.id)}">이 단어 질문하기</button>`}</div>
+    <div class="face ff">${isNew && !ss.practice ? '<span class="tag">새 단어</span>' : ss.practice ? '<span class="tag pr">복습 모드</span>' : ''}<span class="pos">${esc(w.pos)}</span><p class="word">${esc(w.en)}</p><button class="spk" data-act="speak" data-v="${esc(w.rd || w.en)}" data-l="${isJa(d) ? 'ja-JP' : 'en-US'}" aria-label="발음 듣기">${SPK}</button><p class="hint">탭해서 뜻 보기</p></div>
+    <div class="face fb"><p class="word sm">${esc(w.en)} <span class="pos">${esc(w.pos)}</span></p>${w.rd ? `<p class="rd big">${esc(w.rd)}</p>` : ''}<button class="spk" data-act="speak" data-v="${esc(w.rd || w.en)}" data-l="${isJa(d) ? 'ja-JP' : 'en-US'}" aria-label="발음 듣기" style="margin:0">${SPK}</button><p class="mean">${esc(w.ko)}</p>${w.ex ? `<p class="ex">${esc(w.ex)}</p>` : ''}${w.memo ? `<p class="memo"><b>선생님 메모</b>${esc(w.memo)}</p>` : ''}${ss.preview && !ss.practice ? '' : `<button class="link ask" data-act="askWord" data-wid="${esc(w.id)}">이 단어 질문하기</button>`}</div>
   </div></div>
   <div class="rate">${rateHTML()}</div><p class="keys">키보드: Space 뒤집기 · 1~4 평가</p></div>`;
 }
@@ -1032,6 +1038,7 @@ const ACT = {
 
   /* 학생 학습 */
   study(t) { startStudy(t.dataset.id); },
+  practice(t) { const back = st.session?.back; startStudy(t.dataset.id, false, 0, null, true); if (back) st.session.back = back; },
   statDeck(t) { st.statDeck = t.dataset.id || null; st.statAll = false; render(); },
   statAll() { st.statAll = !st.statAll; render(); },
   async saveNote(f) {
