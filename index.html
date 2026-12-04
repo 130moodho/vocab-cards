@@ -178,10 +178,11 @@ h2.sec{font-size:20px;margin:26px 0 12px}
 .st-meter{width:100%;max-width:560px;height:4px;background:rgba(255,255,255,.22);border-radius:9px;margin:12px 0 22px;overflow:hidden}
 .st-meter i{display:block;height:100%;background:#fff;transition:width .3s}
 .card3d{width:100%;max-width:560px;height:min(56vh,420px);perspective:1400px;cursor:pointer;flex:none}
-.inner{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
-.flipped .inner{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:var(--paper);color:var(--ink);border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 22px 44px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:28px 22px;text-align:center;overflow:auto}
-.fb{transform:rotateY(180deg);justify-content:flex-start;padding-top:40px;background-image:linear-gradient(var(--red),var(--red)),repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px);background-size:100% 2px,100% 100%;background-repeat:no-repeat,repeat;background-position:0 24px,0 58px}
+.inner{position:relative;width:100%;height:100%}
+.fb,.flipped .ff{display:none!important}
+.flipped .fb{display:flex!important}
+.face{position:absolute;inset:0;background-color:var(--paper);color:var(--ink);border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 22px 44px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:28px 22px;text-align:center;overflow:auto}
+.fb{justify-content:flex-start;padding-top:40px;background-image:linear-gradient(var(--red),var(--red)),repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px);background-size:100% 2px,100% 100%;background-repeat:no-repeat,repeat;background-position:0 24px,0 58px}
 .ff{border-top:5px solid var(--red)}
 .word{font:700 clamp(36px,9vw,58px)/1.05 var(--serif);margin:4px 0;overflow-wrap:anywhere}
 .word.sm{font-size:24px}
@@ -197,7 +198,7 @@ h2.sec{font-size:20px;margin:26px 0 12px}
 .rate{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
 .flipbtn{grid-column:1/-1;background:#fff;color:var(--field-d);min-height:58px;font-size:17px}
 .rb{border:0;border-radius:14px;min-height:66px;display:grid;place-items:center;cursor:pointer;background:#fff;color:#141a2f;padding:8px 4px;line-height:1.25}
-.rb b{font-size:16px}.rb small{font-size:12px;color:#5a627f}
+.rb b{font-size:15px;line-height:1.25;word-break:keep-all}.rb small{font-size:12px;color:#5a627f}
 .rb.again b{color:#d62f34}.rb.hard b{color:#a85200}.rb.good b{color:#14794a}.rb.easy b{color:#2340d8}
 .keys{font-size:12px;opacity:.75;margin-top:14px}
 @media(max-width:600px){.keys{display:none}}
@@ -413,7 +414,7 @@ function insightsHTML(P, decks) {
   const R = recent(P), acc = R.pct ?? accuracy(P), weak = weakWords(P, decks), hist = testHistory(P).slice(0, 5);
   const mx = Math.max(10, ...R.days.map(x => x.n));
   return `<div class="figs"><div><b>${acc == null ? '—' : acc + '%'}</b><span>${R.pct != null ? '최근 7일 카드 정답률' : '전체 카드 정답률'}</span></div><div><b>${R.reviews}장</b><span>최근 7일 복습</span></div><div><b>${streak(P)}일</b><span>연속 학습</span></div></div>
-  <section class="panel"><h3>최근 7일 학습</h3><div class="bars">${R.days.map(x => `<div class="bar"><span class="bv">${x.n ? (x.pct != null ? x.pct + '%' : x.n + '장') : ''}</span><div class="bt"><i style="height:${Math.round(x.n / mx * 100)}%"></i></div><span class="bl">${x.l}</span></div>`).join('')}</div><p class="sub">막대 높이는 복습한 카드 수, 위 숫자는 그날 '다시'를 누르지 않은 비율이에요.</p></section>
+  <section class="panel"><h3>최근 7일 학습</h3><div class="bars">${R.days.map(x => `<div class="bar"><span class="bv">${x.n ? (x.pct != null ? x.pct + '%' : x.n + '장') : ''}</span><div class="bt"><i style="height:${Math.round(x.n / mx * 100)}%"></i></div><span class="bl">${x.l}</span></div>`).join('')}</div><p class="sub">막대 높이는 복습한 카드 수, 위 숫자는 그날 '아예 모르겠음'을 누르지 않은 비율이에요.</p></section>
   <section class="panel"><h3>자주 틀리는 단어</h3>${weak.length ? `<ol class="wl">${weak.map(x => `<li><b>${esc(x.w.en)}</b><span>${esc(x.w.ko)}</span><em>${x.total}회</em><div class="sub" style="margin:0">카드 ${x.srs}회 · 시험 ${x.test}회</div></li>`).join('')}</ol>` : '<p class="sub">아직 자주 틀린 단어가 없어요.</p>'}</section>
   ${hist.length ? `<section class="panel"><h3>최근 시험 점수</h3>${hist.map(h => { const p = Math.round(h.score / h.total * 100); return `<div class="db"><div class="db-h"><span>${esc(h.title)}</span><span class="sub">${fmtTime(h.at)} · <b>${h.score}/${h.total}</b> (${p}%)</span></div><div class="meter"><i style="width:${p}%"></i></div></div>`; }).join('')}</section>` : ''}`;
 }
@@ -678,7 +679,7 @@ function curSrs() { const ss = st.session; return ss.preview ? ss.srs : (st.P.sr
 function rateHTML() {
   const ss = st.session; if (!ss.flipped) return `<button class="btn flipbtn" data-act="flip">뜻 보기</button>`;
   const cur = curSrs()[ss.queue[0]];
-  return [['다시', 'again'], ['어려움', 'hard'], ['알맞음', 'good'], ['쉬움', 'easy']].map(([l, c], i) => `<button class="rb ${c}" data-act="rate" data-g="${i + 1}"><b>${l}</b><small>${i ? fmtIv(schedule(cur, i + 1).i) : '1분 뒤'}</small></button>`).join('');
+  return [['아예 모르겠음', 'again'], ['아리송함', 'hard'], ['알고 있음', 'good'], ['확실히 앎', 'easy']].map(([l, c], i) => `<button class="rb ${c}" data-act="rate" data-g="${i + 1}"><b>${l}</b><small>${i ? fmtIv(schedule(cur, i + 1).i) : '1분 뒤'}</small></button>`).join('');
 }
 function studyView() {
   const ss = st.session, d = findDeck(ss.deckId);
