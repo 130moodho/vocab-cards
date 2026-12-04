@@ -212,6 +212,23 @@ h3 .sub{font-weight:400;margin-left:6px;display:inline}
 .wkd div{background:var(--soft);border-radius:8px;padding:6px 8px}.wkd dt{font-size:11px;color:var(--muted)}.wkd dd{margin:0;font-weight:700;font-size:15px;white-space:nowrap}.wkd small{font-weight:500;font-size:11px;margin-left:1px}
 .wkf{margin:0;font-size:12px;color:var(--muted)}
 .dday{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:4px 0 0!important}.dday b{background:var(--red);color:#fff;border-radius:8px;padding:3px 10px;font-size:15px;white-space:nowrap}.dday span{font-weight:600}
+.cmp{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}.cmp h4{margin:0 0 8px;font-size:15px}.cmp h4 .sub{font-weight:400;margin-left:6px}
+.cmp .hb.me .hb-t i{background:var(--field)}.cmp .hb.av .hb-t i{background:#9aa3c2}.cmp .hb.tp .hb-t i{background:#f5b301}
+.cmsg{margin:8px 0 0;font-size:15px}.cmsg b{color:var(--link)}
+.avgkey{display:inline-block;width:18px;border-top:2px dashed #9aa3c2;vertical-align:middle;margin-right:6px}
+.king.is-king{border-color:#f5d37a;background:linear-gradient(180deg,#fff8e1,var(--paper) 140px)}
+@media (prefers-color-scheme:dark){.king.is-king{background:linear-gradient(180deg,#2d2611,var(--paper) 140px);border-color:#6b5a1d}}
+.kg{display:grid;grid-template-columns:140px minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:480px){.kg{grid-template-columns:110px minmax(0,1fr);gap:12px}}
+.kring{position:relative;aspect-ratio:1}.kring svg{width:100%;height:100%}
+.kring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.kring b{font:700 36px/1 var(--serif)}.kring span{font-size:12px;color:var(--muted)}
+.crown{display:flex;align-items:center;gap:8px;font-weight:700;color:#a87600;font-size:18px}
+.kgrade{margin:2px 0 10px;font-size:20px;font-weight:700}
+.kbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--soft)}.kbar i{display:block;height:100%}
+.kbar .r,.klg .r{background:var(--field)}.kbar .n,.klg .n{background:var(--seg)}
+.klg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px}.klg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kparts{margin-top:16px}.kparts .hb{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em}
+.ktips{margin:12px 0 0;padding-left:20px;display:grid;gap:4px;font-size:15px}.ktips b{color:var(--link)}
 .tmsg{grid-column:1/-1;background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:6px}.tmsg b{font-size:13px;color:var(--link)}.tmsg p{margin:4px 0 0!important;white-space:pre-wrap}
 .dc-h .btn{flex:none}
 </style>
@@ -398,11 +415,11 @@ function errMsg(e) {
 }
 
 /* ───────── 상태 ───────── */
-const st = { role: null, view: 'home', decks: [], tests: [], students: [], progress: {}, qa: {}, replies: {}, P: {}, myqa: [], myrep: {}, meDoc: null };
+const st = { role: null, view: 'home', decks: [], tests: [], students: [], progress: {}, qa: {}, replies: {}, board: [], P: {}, myqa: [], myrep: {}, meDoc: null };
 let subs = [];
 const onErr = e => { if (e?.code === 'permission-denied') { st.permErr = true; rerender(); } else toast('연결 오류: ' + (e?.message || '')); };
 const normDecks = r => r.map(d => ({...d, words: d.words || [], assigned: d.assigned || []})).sort(byCreated);
-function teardown() { flushProgress(); subs.forEach(f => { try { f(); } catch {} }); subs = []; Object.assign(st, { decks: [], tests: [], students: [], progress: {}, qa: {}, replies: {}, P: {}, myqa: [], myrep: {}, meDoc: null, session: null, test: null, permErr: false, gone: false }); }
+function teardown() { flushProgress(); subs.forEach(f => { try { f(); } catch {} }); subs = []; Object.assign(st, { decks: [], tests: [], students: [], progress: {}, qa: {}, replies: {}, board: [], P: {}, myqa: [], myrep: {}, meDoc: null, session: null, test: null, permErr: false, gone: false }); }
 
 const SK = 'vocab-cards-session';
 const sess = { get() { try { return JSON.parse(sessionStorage.getItem(SK) || 'null'); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem(SK, JSON.stringify(v)) : sessionStorage.removeItem(SK); } catch {} } };
@@ -412,7 +429,8 @@ function enterTeacher(u) {
   subs.push(S.subCol('decks', null, r => { st.decks = normDecks(r); rerender(); }, onErr));
   subs.push(S.subCol('tests', null, r => { st.tests = r.sort((a, b) => b.createdAt - a.createdAt); rerender(); }, onErr));
   subs.push(S.subCol('students', null, r => { st.students = r.sort(byCreated); rerender(); }, onErr));
-  subs.push(S.subCol('progress', null, r => { st.progress = Object.fromEntries(r.map(x => [x.id, x])); rerender(); }, onErr));
+  subs.push(S.subCol('progress', null, r => { st.progress = Object.fromEntries(r.map(x => [x.id, x])); syncBoards(); rerender(); }, onErr));
+  subs.push(S.subCol('board', null, r => { st.board = r; }, () => {}));
   subs.push(S.subCol('qa', null, r => { st.qa = Object.fromEntries(r.map(x => [x.id, x.items || []])); rerender(); }, onErr));
   subs.push(S.subCol('replies', null, r => { st.replies = Object.fromEntries(r.map(x => [x.id, x.map || {}])); rerender(); }, onErr));
   render();
@@ -423,9 +441,11 @@ function enterStudent(sid) {
   subs.push(S.sub('students/' + sid, d => { st.meDoc = d; st.gone = !d; rerender(); }, onErr));
   subs.push(S.subCol('decks', ['assigned', 'array-contains', sid], r => { st.decks = normDecks(r); rerender(); }, onErr));
   subs.push(S.subCol('tests', ['assigned', 'array-contains', sid], r => { st.tests = r.sort((a, b) => b.createdAt - a.createdAt); rerender(); }, onErr));
-  subs.push(S.sub('progress/' + sid, d => { st.P = pend ? deepMerge(d || {}, pend) : (d || {}); rerender(); }, onErr));
+  subs.push(S.sub('progress/' + sid, d => { st.P = pend ? deepMerge(d || {}, pend) : (d || {}); if (!lastBoard && d) pushBoard(); rerender(); }, onErr));
   subs.push(S.sub('qa/' + sid, d => { st.myqa = d?.items || []; rerender(); }, onErr));
   subs.push(S.sub('replies/' + sid, d => { st.myrep = d?.map || {}; rerender(); }, onErr));
+  subs.push(S.subCol('board', null, r => { st.board = r; rerender(); }, () => {}));
+  lastBoard = '';
   render();
 }
 
@@ -620,24 +640,85 @@ function lineChart(series, max, unit) {
   const dots = series.map(s => { const i = s.v.map((y, j) => y == null ? -1 : j).filter(j => j >= 0).pop(); return i == null || i < 0 ? '' : `<span class="lc-dot" style="left:${X(i) / W * 100}%;top:${Y(s.v[i]) / H * 100}%;background:${s.c}"></span>`; }).join('');
   return `<div class="lc"><div class="lc-y"><span>${max}${unit}</span><span>${Math.round(max / 2)}${unit}</span><span>0</span></div><div class="lc-p"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><g stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"><line x1="0" x2="${W}" y1="0" y2="0" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="50" y2="50" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${H}" y2="${H}" vector-effect="non-scaling-stroke"/></g>${series.map(area).join('')}${series.map(s => `<path d="${path(s.v)}" fill="none" stroke="${s.c}" stroke-width="${s.w || 2.5}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"${s.dash ? ' stroke-dasharray="4 4"' : ''}/>`).join('')}</svg>${dots}</div></div><div class="lc-x"><span>30일 전</span><span>2주 전</span><span>오늘</span></div>`;
 }
-function growthHTML(P, decks, mine) {
+function growthHTML(P, decks, mine, others) {
   const G = growthData(P, decks), L = G.keys.length - 1, wk = L - 7;
   const at = (a, i) => { for (let j = i; j >= 0; j--) if (a[j] != null) return a[j]; return null; };
   const dK = G.live.k - (at(G.known, wk) ?? (G.started[wk] != null ? 0 : 0)), dM = G.live.m - (at(G.mast, wk) ?? 0), dS = G.started[L] - G.started[wk];
   const aNow = at(G.acc, L), aWk = at(G.acc, wk), dA = aNow != null && aWk != null ? aNow - aWk : null;
   const who = mine ? '' : '이 학생은 ';
+  const O = (others || []).filter(b => b && b.s != null), avg = O.length ? G.keys.map(k => Math.round(O.reduce((a, b) => a + boardAt(b, k), 0) / O.length)) : null;
+  const avgNow = avg ? avg[L] : null, top = O.length ? Math.max(...O.map(b => b.s || 0)) : null, me = G.started[L];
+  const cmp = avg == null ? '' : `<div class="cmp"><h4>학습한 단어 비교 <span class="sub">다른 학생 ${O.length}명 · 이름은 보이지 않아요</span></h4>
+    ${[[mine ? '나' : '이 학생', me, 'me'], ['다른 학생 평균', avgNow, 'av'], ['최고 기록', top, 'tp']].map(([l, v, c]) => `<div class="hb ${c}"><span>${l}</span><div class="hb-t"><i style="width:${Math.max(me, top, avgNow, 1) ? v / Math.max(me, top, avgNow, 1) * 100 : 0}%"></i></div><b>${v}</b></div>`).join('')}
+    <p class="cmsg">${me > avgNow ? `평균보다 <b>${me - avgNow}개</b> 더 공부했어요!${me >= top ? ' 지금 <b>1등</b>이에요!' : ` 1등까지 <b>${top - me + 1}개</b> 남았어요.`}` : me === avgNow ? '딱 평균이에요. 조금만 더 하면 앞설 수 있어요!' : `평균까지 <b>${avgNow - me}개</b> 남았어요. 오늘 조금만 더 해 볼까요?`}</p></div>`;
   const msg = dK > 0 ? `${who}이번 주에 아는 단어가 <b>${dK}개</b> 늘었어요!` : dA > 0 ? `${who}정답률이 지난주보다 <b>${dA}%p</b> 올랐어요!` : dS > 0 ? `${who}이번 주에 새 단어 <b>${dS}개</b>를 시작했어요.` : streak(P) ? `<b>${streak(P)}일째</b> 공부 중이에요. 오늘도 이어가 볼까요?` : '오늘 몇 장만 넘겨도 그래프가 올라가요.';
-  const cmax = Math.max(10, ...G.started, ...G.known.filter(v => v != null)); const nice = Math.ceil(cmax / 10) * 10;
+  const cmax = Math.max(10, ...G.started, ...G.known.filter(v => v != null), ...(avg || [])); const nice = Math.ceil(cmax / 10) * 10;
   const chg = v => v > 0 ? `<em class="up">+${v} 이번 주</em>` : v < 0 ? `<em class="dn">${v} 이번 주</em>` : '<em>이번 주 변화 없음</em>';
   return `<section class="panel grow"><h3>${mine ? '나의 성장' : '성장 그래프'} <span class="sub">최근 30일</span></h3><p class="gmsg">${msg}</p>
-  <div class="gfig"><div><i style="background:var(--seg)"></i><span>학습한 단어</span><b>${G.started[L]}</b>${chg(dS)}</div><div><i style="background:var(--field)"></i><span>아는 단어</span><b>${G.live.k}</b>${chg(dK)}</div><div><i style="background:var(--ok)"></i><span>완벽히 익힌 단어</span><b>${G.live.m}</b>${chg(dM)}</div></div>
-  ${lineChart([{v: G.started, c: 'var(--seg)', w: 2, dash: true}, {v: G.known, c: 'var(--field)'}, {v: G.mast, c: 'var(--ok)'}], nice, '')}
+  <div class="gfig"><div><i style="background:var(--seg)"></i><span>학습한 단어</span><b>${G.started[L]}</b>${chg(dS)}${avgNow != null ? `<em>다른 학생 평균 ${avgNow}개</em>` : ''}</div><div><i style="background:var(--field)"></i><span>아는 단어</span><b>${G.live.k}</b>${chg(dK)}</div><div><i style="background:var(--ok)"></i><span>완벽히 익힌 단어</span><b>${G.live.m}</b>${chg(dM)}</div></div>
+  ${lineChart([...(avg ? [{v: avg, c: '#9aa3c2', w: 2, dash: true}] : []), {v: G.started, c: 'var(--seg)', w: 2, dash: true}, {v: G.known, c: 'var(--field)'}, {v: G.mast, c: 'var(--ok)'}], nice, '')}
+  ${avg ? '<p class="sub" style="margin:6px 0 0"><span class="avgkey"></span>회색 점선: 다른 학생들의 학습한 단어 평균</p>' : ''}${cmp}
   <p class="sub">아는 단어: 한 번 이상 맞혀서 다음 복습이 1일 이상 남은 단어 · 완벽히 익힌 단어: 다음 복습까지 ${MASTER}일 이상 남은 단어</p>
   <div class="gfig one"><div><i style="background:var(--red)"></i><span>정답률 (7일 평균)</span><b>${aNow == null ? '—' : aNow + '%'}</b>${dA == null ? '' : dA > 0 ? `<em class="up">+${dA}%p</em>` : dA < 0 ? `<em class="dn">${dA}%p</em>` : '<em>변화 없음</em>'}</div></div>
   ${G.acc.some(v => v != null) ? lineChart([{v: G.acc, c: 'var(--red)'}], 100, '%') : '<p class="sub">카드를 평가하면 정답률 그래프가 그려지기 시작해요.</p>'}</section>`;
 }
 
-function statsParts(P, allDecks, filterId, mine) {
+/* 다른 학생과 비교: 학습한 단어 수만 이름 없이 공유 (board/{학생}) */
+function boardOf(P) {
+  const now = Date.now(), nwDay = k => Object.values(P.nw?.[k] || {}).reduce((a, n) => a + n, 0);
+  const keys = [...Array(30)].map((_, i) => dkey(now - (29 - i) * DAY));
+  let run = 0; for (const k of Object.keys(P.nw || {})) if (k < keys[0]) run += nwDay(k);
+  const c = {}; for (const k of keys) { run += nwDay(k); c[k] = run; }
+  return {c, s: run};
+}
+const boardAt = (b, k) => { if (b.c?.[k] != null) return b.c[k]; const ks = Object.keys(b.c || {}).sort(); if (!ks.length || k > ks[ks.length - 1]) return b.s || 0; let v = 0; for (const x of ks) { if (x <= k) v = b.c[x]; else break; } return v; };
+let lastBoard = '';
+function pushBoard() { if (st.role !== 'student' || !st.sid) return; const b = boardOf(st.P), j = JSON.stringify(b); if (j === lastBoard) return; lastBoard = j; W.set('board/' + st.sid, {...b, at: Date.now()}); }
+const teacherBoards = {};
+function syncBoards() { for (const s of st.students) { const P = st.progress[s.id]; if (!P) continue; const b = boardOf(P), j = JSON.stringify(b); const cur = st.board?.find(x => x.id === s.id); if (teacherBoards[s.id] === j || (cur && JSON.stringify({c: cur.c, s: cur.s}) === j)) { teacherBoards[s.id] = j; continue; } teacherBoards[s.id] = j; W.set('board/' + s.id, {...b, at: Date.now()}); } }
+
+/* 복습의 왕: 최근 14일 복습 시간 vs 새 단어 학습 시간 */
+function reviewKing(P, decks) {
+  const now = Date.now(), keys = [...Array(14)].map((_, i) => dkey(now - (13 - i) * DAY));
+  let tn = 0, tr = 0, hasT = false, cn = 0, cr = 0, revDays = 0;
+  for (const k of keys) {
+    const t = P.tm?.[k]; if (t) { hasT = true; tn += t.n || 0; tr += t.r || 0; }
+    const all = P.log?.[k] || 0, nw = Object.values(P.nw?.[k] || {}).reduce((a, n) => a + n, 0);
+    cn += nw; cr += Math.max(0, all - nw); if (all - nw > 0) revDays++;
+  }
+  const useT = hasT && tn + tr > 0, R = useT ? tr / (tn + tr) : cn + cr ? cr / (cn + cr) : 0;
+  let due = 0, seen = 0; for (const d of decks) { const sd = P.srs?.[d.id] || {}; for (const w of d.words) { const s = sd[w.id]; if (s?.r) { seen++; if (s.d <= now) due++; } } }
+  const sRatio = Math.min(1, R / 0.6), sCons = Math.min(1, revDays / 10), sBack = seen ? 1 - Math.min(1, due / seen * 2) : 0;
+  const score = Math.round(100 * (0.6 * sRatio + 0.25 * sCons + 0.15 * sBack));
+  return {useT, tn, tr, cn, cr, R, revDays, due, seen, sRatio, sCons, sBack, score, king: R > 0.5, active: cn + cr > 0};
+}
+const fmtSec = s => s < 60 ? `${Math.round(s)}초` : s < 3600 ? `${Math.round(s / 60)}분` : `${Math.floor(s / 3600)}시간 ${Math.round(s % 3600 / 60)}분`;
+const CROWN = `<svg viewBox="0 0 64 48" width="44" height="33" aria-hidden="true"><path d="M6 40 2 10l16 12L32 4l14 18 16-12-4 30z" fill="#f5b301" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="38" width="52" height="7" rx="2" fill="#e0a100"/><circle cx="32" cy="4" r="3.5" fill="#e0353a"/><circle cx="2" cy="10" r="3" fill="#2340d8"/><circle cx="62" cy="10" r="3" fill="#2340d8"/></svg>`;
+function kingHTML(P, decks, mine) {
+  const K = reviewKing(P, decks);
+  if (!K.active) return `<section class="panel king"><h3>복습력 진단 <span class="sub">최근 14일</span></h3><p class="sub">카드를 공부하면 복습력 점수가 계산돼요. 복습 시간이 새 단어 시간보다 많아지면 <b>복습의 왕</b>이 될 수 있어요!</p></section>`;
+  const grade = K.score >= 90 ? '복습 마스터' : K.score >= 70 ? '복습 장인' : K.score >= 50 ? '복습 견습생' : '새 단어 편식형';
+  const a = K.useT ? K.tr : K.cr, b = K.useT ? K.tn : K.cn, tot = a + b || 1, fmt = v => K.useT ? fmtSec(v) : `${v}장`;
+  const you = mine ? '' : '이 학생은 ';
+  const tips = [];
+  if (!K.king) tips.push(`${you}새 단어에 쓴 ${K.useT ? '시간' : '카드'}이 복습보다 많아요. 복습 ${K.useT ? '시간' : '카드'}이 더 많아지면 <b>복습의 왕</b>이 돼요.`);
+  else tips.push(`${you}복습에 더 많은 ${K.useT ? '시간' : '카드'}을 썼어요. 복습의 왕 자격 획득!`);
+  if (K.revDays < 7) tips.push(`2주 중 <b>${K.revDays}일</b>만 복습했어요. 매일 조금씩 하면 점수가 크게 올라요.`);
+  if (K.due) tips.push(`지금 밀린 복습이 <b>${K.due}장</b> 있어요. 먼저 끝내면 점수가 올라가요.`);
+  if (K.king && K.revDays >= 7 && !K.due) tips.push('완벽한 복습 습관이에요. 이대로만 유지해요!');
+  const C = 2 * Math.PI * 42, ring = K.score / 100 * C;
+  const part = (l, v, w) => `<div class="hb"><span>${l}</span><div class="hb-t"><i style="width:${Math.round(v * 100)}%"></i></div><b>${Math.round(v * w)}</b></div>`;
+  return `<section class="panel king${K.king ? ' is-king' : ''}"><h3>복습력 진단 <span class="sub">최근 14일</span></h3>
+  <div class="kg"><div class="kring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--soft)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${K.king ? '#f5b301' : 'var(--field)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${ring.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div><b>${K.score}</b><span>/ 100</span></div></div>
+  <div class="kt">${K.king ? `<div class="crown">${CROWN}<span>복습의 왕</span></div>` : ''}<p class="kgrade">${grade}</p>
+  <div class="kbar"><i class="r" style="width:${a / tot * 100}%"></i><i class="n" style="width:${b / tot * 100}%"></i></div>
+  <div class="klg"><span><i class="r"></i>복습 ${fmt(a)}</span><span><i class="n"></i>새 단어 ${fmt(b)}</span></div>
+  <p class="sub" style="margin:4px 0 0">${K.useT ? '카드를 보고 있던 시간 기준이에요.' : '시간 기록이 쌓이기 전이라 카드 수로 계산했어요.'}</p></div></div>
+  <div class="kparts">${part('복습 비중', K.sRatio, 60)}${part('꾸준함', K.sCons, 25)}${part('밀린 복습 없음', K.sBack, 15)}</div>
+  <ul class="ktips">${tips.map(t => `<li>${t}</li>`).join('')}</ul></section>`;
+}
+
+function statsParts(P, allDecks, filterId, mine, others) {
   const now = Date.now();
   const decks = allDecks;
   const fd = decks.find(d => d.id === filterId) || null;
@@ -689,7 +770,8 @@ function statsParts(P, allDecks, filterId, mine) {
     <dl class="wkd"><div><dt>틀림</dt><dd>${s.w || 0}<small>회</small></dd></div><div><dt>정답률</dt><dd>${x.pct == null ? '—' : x.pct + '<small>%</small>'}</dd></div><div><dt>시험 오답</dt><dd>${x.tw}<small>회</small></dd></div><div><dt>다음 복습</dt><dd>${nextTxt(s)}</dd></div></dl>
     <p class="wkf">${esc(x.d.title)} · 복습 ${s.r || 0}회 · 잊음 ${s.l || 0}회${s.e ? ` · 난이도 ${Math.round(s.e * 100)}%` : ''}</p></article>`; }).join('')}</div>
   ${weak.length > 12 ? `<p><button class="link" data-act="statAll">${st.statAll ? '12개만 보기' : `전체 ${weak.length}개 보기`}</button></p>` : ''}<p class="sub">잊음: 외웠던 단어를 다시 '아예 모르겠음'으로 누른 횟수 · 난이도: 250%가 기본, 낮을수록 어려워하는 단어</p>` : '<p class="sub">아직 틀린 단어가 없어요.</p>'}</section>`,
-    growth: growthHTML(P, scope, mine)
+    growth: growthHTML(P, scope, mine, fd ? null : others),
+    king: kingHTML(P, scope, mine)
   };
 }
 
@@ -697,13 +779,13 @@ function studentView(sid) {
   const s = st.students.find(x => x.id === sid); if (!s) return notFound('students');
   const P = st.progress[sid] || {};
   const decks = st.decks.filter(d => d.assigned.includes(sid) || P.srs?.[d.id]);
-  const X = statsParts(P, decks, st.statDeck);
+  const X = statsParts(P, decks, st.statDeck, false, st.students.filter(x => x.id !== sid && st.progress[x.id]).map(x => boardOf(st.progress[x.id])));
   const tests = st.tests.filter(t => t.assigned?.includes(sid));
   const qn = (st.qa[sid] || []).length;
   return `<button class="backlink" data-go="students">← 학생 목록</button>
   <div class="head"><div><h1>${esc(s.name)}</h1><p class="sub">입장 코드 <button class="code" data-act="copy" data-v="${esc(s.code)}">${esc(s.code)}</button> · 마지막 학습 ${fmtAgo(P.last)}</p></div><button class="btn ghost danger-t" data-act="delStudent" data-sid="${esc(sid)}">학생 삭제</button></div>
   ${noteForm(s)}
-  ${X.chips}${X.growth}${X.figs}${X.cal}
+  ${X.chips}${X.growth}${X.king}${X.figs}${X.cal}
   <div class="sgrid">${X.state}${X.resp}${X.iv}${X.ease}</div>
   ${X.fc}${X.weak}
   <section class="panel"><h3>공부한 단어장</h3>${decks.length ? decks.map(d => { const x = deckStats(d, P.srs?.[d.id]); const last = Math.max(0, ...Object.values(P.srs?.[d.id] || {}).map(v => v?.t || 0)); return `<div class="db"><div class="db-h"><span>${esc(d.title)}${d.assigned.includes(sid) ? '' : ' <span class="pill">배정 해제됨</span>'}</span><span class="sub">익힘 ${x.mast} · 학습 중 ${x.learn} · 새 단어 ${x.n}${x.due ? ` · <b class="due">복습 ${x.due}</b>` : ''} · 마지막 ${fmtAgo(last)}</span></div>${seg(x)}</div>`; }).join('') : '<p class="sub">배정된 단어장이 없어요.</p>'}</section>
@@ -719,9 +801,9 @@ function noteForm(s) {
 }
 
 function sStatsView() {
-  const X = statsParts(st.P, st.decks, st.statDeck, true);
+  const X = statsParts(st.P, st.decks, st.statDeck, true, (st.board || []).filter(b => b.id !== st.sid));
   return `<div class="head"><div><h1>나의 학습 기록</h1><p class="sub">언제 얼마나 공부했는지, 어떤 단어가 약한지 확인해 보세요.</p></div></div>
-  ${X.chips}${X.growth}${X.figs}${X.cal}<div class="sgrid">${X.state}${X.ease}</div>${X.weak}`;
+  ${X.chips}${X.growth}${X.king}${X.figs}${X.cal}<div class="sgrid">${X.state}${X.ease}</div>${X.weak}`;
 }
 
 function testsView() {
@@ -874,6 +956,7 @@ function studyView() {
   const top = `<div class="st-top"><button class="chip-btn" data-act="endStudy">← 그만하기</button><span class="st-title">${esc(d?.title || '')}${ss.practice ? ' · 복습 모드' : ss.preview ? ' · 미리보기' : ''}</span><span class="st-left">${ss.queue.length}장 남음</span></div>`;
   if (!d || !ss.queue.length) return `<div class="study">${top}<div class="sum">${STACK}<p class="big">${ss.done}<small>장 복습했어요</small></p><p>${ss.done ? `한 번에 맞힌 비율 ${Math.round(ss.good / ss.done * 100)}%` : ''}</p><p style="opacity:.85">${ss.practice ? '복습 모드라 학습 기록에는 반영되지 않았어요.' : ss.preview ? '미리보기라 기록되지 않았어요.' : '오늘 분량을 마쳤어요. 내일 또 만나요!'}</p><p class="row" style="margin-top:18px;justify-content:center">${st.role === 'student' && d && Object.keys(st.P.srs?.[d.id] || {}).length ? `<button class="btn ghost" data-act="practice" data-id="${esc(d.id)}">${ss.practice ? '한 번 더 복습' : '복습 모드로 더 하기'}</button>` : ''}<button class="btn light" data-act="endStudy">돌아가기</button></p></div></div>`;
   const w = d.words.find(x => x.id === ss.queue[0]);
+  if (w && ss.cur !== ss.done + ':' + w.id) { ss.cur = ss.done + ':' + w.id; ss.shownAt = Date.now(); }
   if (!w) { ss.queue.shift(); return studyView(); }
   const isNew = !curSrs()[w.id]?.r;
   const pct = ss.done / (ss.done + ss.queue.length) * 100;
@@ -897,6 +980,8 @@ function rate(g) {
   else {
     const today = dkey(); const patch = {srs: {[ss.deckId]: {[wid]: ns}}, log: {[today]: (st.P.log?.[today] || 0) + 1}, last: Date.now()};
     if (!prev?.r) patch.nw = {[today]: {[ss.deckId]: (st.P.nw?.[today]?.[ss.deckId] || 0) + 1}};
+    const sec = Math.round(Math.min(60, (Date.now() - (ss.shownAt || Date.now())) / 1000) * 10) / 10, tk = prev?.r ? 'r' : 'n';
+    patch.tm = {[today]: {[tk]: Math.round(((st.P.tm?.[today]?.[tk] || 0) + sec) * 10) / 10}};
     if (g > 1) patch.okl = {[today]: (st.P.okl?.[today] || 0) + 1};
     patch.bt = {[today]: {[g]: (st.P.bt?.[today]?.[g] || 0) + 1}};
     patchProgress(patch);
@@ -1052,7 +1137,7 @@ const ACT = {
   flip() { flip(); },
   rate(t) { rate(+t.dataset.g); },
   speak(t) { speak(t.dataset.v, t.dataset.l || 'en-US'); },
-  endStudy() { flushProgress(); const back = st.session?.back || 'home'; st.session = null; go(back); },
+  endStudy() { flushProgress(); if (!st.session?.preview) pushBoard(); const back = st.session?.back || 'home'; st.session = null; go(back); },
   askWord(t) {
     const d = findDeck(st.session.deckId), w = d.words.find(x => x.id === t.dataset.wid);
     modal(`<h3>'${esc(w.en)}' 질문하기</h3><textarea name="q" rows="4" required placeholder="예: 이 단어랑 leave는 어떻게 달라요?"></textarea><div class="row end"><button type="button" class="btn ghost" data-close>취소</button><button class="btn">보내기</button></div>`,
