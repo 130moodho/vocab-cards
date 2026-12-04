@@ -236,6 +236,11 @@ h3 .sub{font-weight:400;margin-left:6px;display:inline}
 .unit output{font:700 22px var(--serif);color:var(--link)}
 .unit input[type=range]{width:100%;min-height:44px;padding:0;border:0;background:none;accent-color:var(--field);cursor:pointer}
 .unit-x{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:-6px}
+.permode{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;display:grid;gap:8px}
+.pm{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.pm b{font-size:15px}
+.segb{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px}
+.segb button{border:0;background:none;padding:8px 14px;min-height:40px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer}
+.segb button.on{background:var(--paper);color:var(--link);box-shadow:var(--shadow)}.segb button.on.cr{color:#b3262a}
 .lang.cram{background:#fde7e7;color:#b3262a}
 .cb{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:170px}
 .cb>div{display:flex;flex-direction:column;align-items:center;gap:3px}.cb span{font-size:10px;color:var(--muted);min-height:14px}.cb em{font-style:normal;font-size:10px;color:var(--muted);white-space:nowrap}
@@ -470,7 +475,7 @@ let pend = null, ptimer = 0;
 function patchProgress(patch) { st.P = deepMerge(st.P, patch); pend = pend ? deepMerge(pend, patch) : patch; clearTimeout(ptimer); ptimer = setTimeout(flushProgress, 900); }
 function flushProgress() { clearTimeout(ptimer); if (!pend || st.role !== 'student') { pend = null; return; } const p = pend; pend = null; W.merge('progress/' + st.sid, p); }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushProgress(); });
-setInterval(() => { if (st.role === 'student' && st.view === 'home' && !typing() && st.decks.some(d => d.mode === 'cram')) render(); }, 30000);
+setInterval(() => { if (st.role === 'student' && st.view === 'home' && !typing() && st.decks.some(d => isCram(d))) render(); }, 30000);
 addEventListener('pagehide', flushProgress);
 
 /* ───────── 간격 반복 (SM-2 단순화) ───────── */
@@ -491,9 +496,13 @@ function deckStats(d, srs = {}, now = Date.now()) {
   for (const w of d.words) { const s = srs[w.id]; if (!s?.r) { o.n++; continue; } if (s.i >= MASTER) o.mast++; else o.learn++; if (s.d <= now) o.due++; }
   return o;
 }
-const newLeft = (d, P) => d?.mode === 'cram' ? Infinity : Math.max(0, (d.newPerDay ?? 15) - (P.nw?.[dkey()]?.[d.id] || 0));
+const newLeft = (d, P) => isCram(d) ? Infinity : Math.max(0, (d.newPerDay ?? 15) - (P.nw?.[dkey()]?.[d.id] || 0));
 /* 전체 집중 모드: 하루 제한 없이 전부, 복습 간격은 '하루' 대신 선생님이 정한 시간 단위(10~60분) */
-const isCram = d => d?.mode === 'cram';
+const ctxSid = () => st.role === 'student' ? st.sid : st.viewSid || null;
+const modeOf = (d, sid) => (sid && d?.modes?.[sid]) || d?.mode || 'daily';
+const isCram = (d, sid = ctxSid()) => modeOf(d, sid) === 'cram';
+const anyCram = d => d?.mode === 'cram' || (d?.assigned || []).some(sid => modeOf(d, sid) === 'cram');
+const allMode = d => { const ms = new Set((d?.assigned?.length ? d.assigned : [null]).map(sid => modeOf(d, sid))); return ms.size === 1 ? [...ms][0] : 'mixed'; };
 const unitOf = d => isCram(d) ? (d.unit || 20) : 0;
 const fmtMin = m => m < 60 ? `${m}분` : m < 1440 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}` : `${Math.round(m / 1440)}일`;
 const fmtIvD = (i, d) => isCram(d) ? (i < 1 ? '1분' : fmtMin(i * unitOf(d))) : fmtIv(i);
@@ -611,6 +620,7 @@ function allQs() {
 function teacherShell() {
   if (st.view === 'study') return studyView();
   const [v, param] = st.view.split(':');
+  st.viewSid = v === 'student' ? param : null;
   const unans = allQs().filter(q => !q.reply).length;
   const base = {deck: 'decks', student: 'students', test: 'tests'}[v] || v;
   const idle = st.students.filter(s => !(st.progress[s.id]?.log?.[dkey()] > 0)).length;
@@ -628,7 +638,7 @@ function decksView() {
   ${st.decks.length ? `<div class="grid">${st.decks.map(d => {
     const names = d.assigned.map(sname).join(', ');
     const pr = d.assigned.length && d.words.length ? Math.round(d.assigned.reduce((a, sid) => { const x = deckStats(d, st.progress[sid]?.srs?.[d.id]); return a + (x.learn + x.mast) / x.total; }, 0) / d.assigned.length * 100) : 0;
-    return `<button class="tile" data-go="deck:${esc(d.id)}"><span class="tile-t">${esc(d.title)}<span class="lang">${isJa(d) ? '日本語' : 'English'}</span>${isCram(d) ? `<span class="lang cram">집중 ${unitOf(d)}분</span>` : ''}</span><span class="tile-n">${d.words.length}<small>단어</small></span><span class="meter" title="학생 평균 진도 ${pr}%"><i style="width:${pr}%"></i></span><span class="tile-s">${names ? esc(names) + ` · 평균 진도 ${pr}%` : '배정된 학생 없음'}</span></button>`;
+    return `<button class="tile" data-go="deck:${esc(d.id)}"><span class="tile-t">${esc(d.title)}<span class="lang">${isJa(d) ? '日本語' : 'English'}</span>${allMode(d) === 'cram' ? `<span class="lang cram">집중 ${d.unit || 20}분</span>` : allMode(d) === 'mixed' && anyCram(d) ? `<span class="lang cram">일부 집중</span>` : ''}</span><span class="tile-n">${d.words.length}<small>단어</small></span><span class="meter" title="학생 평균 진도 ${pr}%"><i style="width:${pr}%"></i></span><span class="tile-s">${names ? esc(names) + ` · 평균 진도 ${pr}%` : '배정된 학생 없음'}</span></button>`;
   }).join('')}</div><p class="sub" style="margin-top:16px">예시 단어장 추가: <button class="link" data-act="sampleDeck">영어</button> · <button class="link" data-act="sampleDeck" data-lang="ja">일본어</button></p>` : `<div class="empty"><p>아직 단어장이 없어요.</p><div class="row" style="justify-content:center"><button class="btn ghost" data-act="sampleDeck">영어 예시 단어장</button><button class="btn ghost" data-act="sampleDeck" data-lang="ja">일본어 예시 단어장</button></div></div>`}`;
 }
 
@@ -642,10 +652,11 @@ function deckView(id) {
     ${st.students.length ? `<div class="chips">${st.students.map(s => `<button class="chip${d.assigned.includes(s.id) ? ' on' : ''}" data-act="toggleAssign" data-sid="${esc(s.id)}" aria-pressed="${d.assigned.includes(s.id)}">${esc(s.name)}</button>`).join('')}</div>`
       : `<p class="sub">먼저 <button class="link" data-go="students">학생 탭</button>에서 학생을 추가하세요.</p>`}
     <h3 style="margin-top:18px">학습 방식</h3>
-    <div class="modes"><button class="mode${isCram(d) ? '' : ' on'}" data-act="deckMode" data-m="daily"><b>하루 단위</b><span>매일 새 단어 몇 개씩, 복습은 며칠 간격으로</span></button><button class="mode${isCram(d) ? ' on' : ''}" data-act="deckMode" data-m="cram"><b>전체 집중 모드</b><span>시험 직전용 — 모든 단어를 바로, 복습은 분 단위로</span></button></div>
-    ${isCram(d) ? `<div class="unit"><label for="unit-r">복습 간격 단위 <output id="unit-o">${fmtMin(unitOf(d))}</output></label><input id="unit-r" type="range" min="10" max="60" step="5" value="${unitOf(d)}" data-change="deckUnit" data-range="unit-o"><div class="unit-x"><span>10분</span><span>30분</span><span>1시간</span></div>
-      <p class="sub">'하루' 대신 이 시간이 한 칸이에요. 지금 설정이면 <b id="unit-ex">알고 있음 → ${fmtMin(unitOf(d))} 뒤, 확실히 앎 → ${fmtMin(unitOf(d) * 4)} 뒤</b> 다시 나와요. 학생 기록에 ${fmtMin(unitOf(d))}마다 정답률이 그려져요.</p></div>` : ''}
-    <div class="row" style="margin-top:14px;gap:8px 20px">${isCram(d) ? '' : `<label class="inline" style="margin:0">하루에 새 단어 <input type="number" class="num" min="1" max="200" value="${d.newPerDay ?? 15}" data-change="deckNew"> 개씩</label>`}
+    <div class="modes">${[['daily', '하루 단위', '매일 새 단어 몇 개씩, 복습은 며칠 간격으로'], ['cram', '전체 집중 모드', '시험 직전용 — 모든 단어를 바로, 복습은 분 단위로']].map(([m, b, t]) => `<button class="mode${allMode(d) === m ? ' on' : ''}" data-act="deckMode" data-m="${m}"><b>${d.assigned.length > 1 ? '모두 ' : ''}${b}</b><span>${t}</span></button>`).join('')}</div>
+    ${d.assigned.length ? `<div class="permode"><p class="sub" style="margin:0 0 8px">위 버튼은 배정된 학생 모두에게 적용돼요. 학생마다 따로 정하려면 아래에서 바꾸세요.${allMode(d) === 'mixed' ? ' <b>지금은 학생마다 달라요.</b>' : ''}</p>${d.assigned.map(sid => { const m = modeOf(d, sid); return `<div class="pm"><b>${esc(sname(sid))}</b><div class="segb"><button class="${m === 'daily' ? 'on' : ''}" data-act="stuMode" data-sid="${esc(sid)}" data-m="daily">하루 단위</button><button class="${m === 'cram' ? 'on cr' : ''}" data-act="stuMode" data-sid="${esc(sid)}" data-m="cram">집중 모드</button></div></div>`; }).join('')}</div>` : ''}
+    ${anyCram(d) ? `<div class="unit"><label for="unit-r">집중 모드 복습 간격 단위 <output id="unit-o">${fmtMin(d.unit || 20)}</output></label><input id="unit-r" type="range" min="10" max="60" step="5" value="${d.unit || 20}" data-change="deckUnit" data-range="unit-o"><div class="unit-x"><span>10분</span><span>30분</span><span>1시간</span></div>
+      <p class="sub">'하루' 대신 이 시간이 한 칸이에요. 지금 설정이면 <b id="unit-ex">알고 있음 → ${fmtMin(d.unit || 20)} 뒤, 확실히 앎 → ${fmtMin((d.unit || 20) * 4)} 뒤</b> 다시 나와요. 집중 모드 학생의 기록에 ${fmtMin(d.unit || 20)}마다 정답률이 그려져요.</p></div>` : ''}
+    <div class="row" style="margin-top:14px;gap:8px 20px">${allMode(d) === 'cram' ? '' : `<label class="inline" style="margin:0">하루에 새 단어 <input type="number" class="num" min="1" max="200" value="${d.newPerDay ?? 15}" data-change="deckNew"> 개씩${allMode(d) === 'mixed' ? ' <span class="sub">(하루 단위 학생만)</span>' : ''}</label>`}
     <label class="inline" style="margin:0">언어 <select data-change="deckLang" style="width:auto"><option value="en"${isJa(d) ? '' : ' selected'}>영어</option><option value="ja"${isJa(d) ? ' selected' : ''}>일본어</option></select></label></div></section>
   <section class="panel"><h3>단어 추가</h3>
     <form class="addw" data-submit="addWord">
@@ -1122,7 +1133,8 @@ const ACT = {
   async sampleDeck(t) { const ja = t?.dataset.lang === 'ja', id = newId(); const d = ja ? {title: 'JLPT N3 맛보기', lang: 'ja', words: SAMPLE_JA.map(([en, rd, ko, pos, ex]) => ({id: newId(6), en, rd, ko, pos, ex, memo: ''})), assigned: [], newPerDay: 10, createdAt: Date.now()} : {title: '수능 필수 어휘 맛보기', lang: 'en', words: SAMPLE.map(([en, ko, pos, ex]) => ({id: newId(6), en, ko, pos, ex, memo: ''})), assigned: [], newPerDay: 10, createdAt: Date.now()}; st.decks.push({id, ...d}); await W.set('decks/' + id, d); go('deck:' + id); },
   deckTitle(t) { const d = curDeck(); d.title = t.value.trim() || '이름 없는 단어장'; saveDeck(d); },
   deckLang(t) { const d = curDeck(); d.lang = t.value; saveDeck(d); render(); },
-  deckMode(t) { const d = curDeck(), m = t.dataset.m; if ((d.mode || 'daily') === m) return; d.mode = m; if (m === 'cram' && !d.unit) d.unit = 20; saveDeck(d); render(); toast(m === 'cram' ? '전체 집중 모드로 바꿨어요 — 학생은 모든 단어를 바로 공부해요' : '하루 단위로 바꿨어요'); },
+  deckMode(t) { const d = curDeck(), m = t.dataset.m; if (allMode(d) === m && !Object.keys(d.modes || {}).length) return; d.mode = m; d.modes = {}; if (m === 'cram' && !d.unit) d.unit = 20; saveDeck(d); render(); toast(m === 'cram' ? '전체 집중 모드로 바꿨어요 — 학생은 모든 단어를 바로 공부해요' : '하루 단위로 바꿨어요'); },
+  stuMode(t) { const d = curDeck(), {sid, m} = t.dataset; if (modeOf(d, sid) === m) return; d.modes = {...(d.modes || {}), [sid]: m}; if (m === 'cram' && !d.unit) d.unit = 20; saveDeck(d); render(); toast(`${sname(sid)} 학생: ${m === 'cram' ? '전체 집중 모드' : '하루 단위'}`); },
   deckUnit(t) { const d = curDeck(); d.unit = Math.max(10, Math.min(60, +t.value || 20)); saveDeck(d); render(); toast(`복습 간격 단위: ${fmtMin(d.unit)}`); },
   deckNew(t) { const d = curDeck(); d.newPerDay = Math.max(1, Math.min(200, +t.value || 15)); saveDeck(d); },
   toggleAssign(t) { const d = curDeck(), sid = t.dataset.sid; d.assigned = d.assigned.includes(sid) ? d.assigned.filter(x => x !== sid) : [...d.assigned, sid]; saveDeck(d); render(); },
