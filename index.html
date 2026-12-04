@@ -15,7 +15,7 @@
    PICTURE: 화면 가운데 크게 뒤집히는 카드 한 장, 코발트 책상 위
    COLOUR/TYPE: 코발트 바탕 + 흰 카드 + 빨간 줄 / 단어는 Literata, UI는 IBM Plex Sans KR
    LAYOUT: 학생은 폰 한 손 사용(하단 탭), 선생님은 넓은 표와 패널 */
-:root{--field:#2340d8;--field-d:#1a30a8;--bg:#f2f4fa;--paper:#fff;--ink:#141a2f;--muted:#5a627f;--line:#dde2ef;--rule:#dfe7f8;--red:#e0353a;--ok:#178a55;--soft:#eef1fb;--link:#2340d8;--seg:#9db0ff;--shadow:0 1px 2px rgba(20,26,47,.06),0 8px 24px rgba(20,26,47,.08)}
+:root{--brand-font:'IBM Plex Sans KR',sans-serif;--serif:Literata,'IBM Plex Sans KR',serif;--field:#2340d8;--field-d:#1a30a8;--bg:#f2f4fa;--paper:#fff;--ink:#141a2f;--muted:#5a627f;--line:#dde2ef;--rule:#dfe7f8;--red:#e0353a;--ok:#178a55;--soft:#eef1fb;--link:#2340d8;--seg:#9db0ff;--shadow:0 1px 2px rgba(20,26,47,.06),0 8px 24px rgba(20,26,47,.08)}
 @media (prefers-color-scheme:dark){:root{--field:#2a3fb8;--field-d:#1d2c86;--bg:#0c0f1d;--paper:#161b31;--ink:#e8ebf6;--muted:#9aa3c2;--line:#283050;--rule:#20294b;--red:#ff5a5f;--ok:#3ccf8e;--soft:#1e2443;--link:#a9b8ff;--seg:#4c5fd0;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
@@ -32,7 +32,7 @@ h3{font-size:17px;margin:0 0 12px}
 .top{background:var(--field);color:#fff;padding-top:env(safe-area-inset-top)}
 .top-in{max-width:1100px;margin:auto;padding:14px max(4vw,16px) 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .top.slim .top-in{padding-bottom:12px}
-.brand{display:flex;align-items:center;gap:10px;font:700 20px/1 Literata,serif}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px/1 var(--brand-font);letter-spacing:-.01em}
 .brand svg{width:30px;height:30px;flex:none}
 .role{font:500 13px "IBM Plex Sans KR",sans-serif;opacity:.85}
 .tabs{display:flex;gap:2px;overflow-x:auto;width:100%;scrollbar-width:none}
@@ -83,20 +83,20 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:14px;ove
 .tile,.dcard{position:relative;display:grid;gap:8px;text-align:left;background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 14px;border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;padding:16px 18px;box-shadow:var(--shadow);color:var(--ink);font:inherit}
 .tile{cursor:pointer;transition:transform .15s}
 .tile:hover{transform:translateY(-2px)}
-.tile-t{font:700 20px/1.2 Literata,serif}
-.tile-n{font:700 34px/1 Literata,serif}
+.tile-t{font:700 20px/1.2 var(--serif)}
+.tile-n{font:700 34px/1 var(--serif)}
 .tile-n small{font:500 14px "IBM Plex Sans KR",sans-serif;color:var(--muted);margin-left:4px}
 .tile-s{font-size:14px;color:var(--muted)}
 .dcard{margin-bottom:14px}
 .dc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.dc-h h3{font:700 20px/1.2 Literata,serif;margin:0}
+.dc-h h3{font:700 20px/1.2 var(--serif);margin:0}
 .meter,.seg{display:flex;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
 .meter i,.seg i{display:block;height:100%}
 .meter i,.seg .m{background:var(--field)}
 .seg .l{background:var(--seg)}
 .due{color:var(--red)}
 .deck-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px}
-.title-in{flex:1 1 280px;font:700 28px/1.2 Literata,serif;border:0;border-bottom:2px dashed var(--line);border-radius:0;background:transparent;padding:4px 0}
+.title-in{flex:1 1 280px;font:700 28px/1.2 var(--serif);border:0;border-bottom:2px dashed var(--line);border-radius:0;background:transparent;padding:4px 0}
 .addw{display:grid;grid-template-columns:2fr 1fr 2fr;gap:8px}
 .addw .w3{grid-column:1/-1}.addw .w2{grid-column:span 2}
 @media(max-width:600px){.addw{grid-template-columns:1fr 1fr}.addw [name=en],.addw .w3,.addw .w2,.addw .btn{grid-column:1/-1}}
@@ -105,7 +105,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th{font-size:13px;color:var(--muted);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--soft);white-space:nowrap}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
-td.en{font:600 17px Literata,serif}
+td.en{font:600 17px var(--serif)}
 td.ex{color:var(--muted);font-size:14px}
 td.hot{color:var(--red);font-weight:700}
 td.acts{white-space:nowrap;text-align:right}
@@ -113,7 +113,7 @@ td.acts{white-space:nowrap;text-align:right}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(12px + 7em);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--muted);font:500 13px "IBM Plex Sans KR",sans-serif}.stack td:empty{display:none}.stack td.acts{text-align:start}}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
 .figs div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.figs b{display:block;font:700 30px/1.1 Literata,serif}
+.figs b{display:block;font:700 30px/1.1 var(--serif)}
 .figs span{color:var(--muted);font-size:13px}
 .bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:160px}
 .bar{display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -121,7 +121,7 @@ td.acts{white-space:nowrap;text-align:right}
 .bt i{display:block;width:100%;max-width:38px;background:var(--field);border-radius:6px 6px 2px 2px;min-height:3px}
 .bv,.bl{font-size:12px;color:var(--muted);min-height:18px}
 .db{margin-bottom:14px}.db-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-bottom:6px;font-weight:600}
-.wl{margin:0;padding-left:22px}.wl li{padding:7px 0;border-bottom:1px dashed var(--line)}.wl b{font-family:Literata,serif}.wl span{color:var(--muted);margin-left:6px}.wl em{float:right;font-style:normal;color:var(--red);font-weight:600}
+.wl{margin:0;padding-left:22px}.wl li{padding:7px 0;border-bottom:1px dashed var(--line)}.wl b{font-family:var(--serif)}.wl span{color:var(--muted);margin-left:6px}.wl em{float:right;font-style:normal;color:var(--red);font-weight:600}
 .trow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .trow:last-child{border:0}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
@@ -129,7 +129,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;color:var(--mu
 .qa{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .qa.new{border-color:var(--field);box-shadow:inset 0 0 0 1px var(--field)}
 .qa-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.wchip{font-family:Literata,serif;font-weight:600;background:var(--soft);border-radius:8px;padding:3px 10px;font-size:15px}
+.wchip{font-family:var(--serif);font-weight:600;background:var(--soft);border-radius:8px;padding:3px 10px;font-size:15px}
 .qt{white-space:pre-wrap;margin:10px 0;font-size:16px}
 .ans{border-left:3px solid var(--field);padding:2px 0 2px 12px;margin-top:6px}
 .ans p{margin:4px 0 0;white-space:pre-wrap}.ans b{color:var(--link);font-size:14px}
@@ -141,7 +141,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;color:var(--mu
 .land{min-height:100vh;min-height:100dvh;background:var(--field);display:grid;place-items:center;padding:24px 16px}
 .land-in{width:100%;max-width:440px;color:#fff;text-align:center}
 .land-in>svg{width:min(260px,72%);margin:0 auto 6px;display:block}
-.land h1{font:700 42px/1.05 Literata,serif;margin:0 0 8px}
+.land h1{font:700 42px/1.1 var(--brand-font);letter-spacing:-.02em;margin:0 0 8px}
 .land-in>p{opacity:.92;margin:0 0 20px}
 .join{background:var(--paper);color:var(--ink);border-radius:16px;padding:18px;display:grid;gap:10px;text-align:left;box-shadow:0 20px 40px rgba(0,0,0,.25)}
 .join [name=code]{font:700 26px ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase}
@@ -149,7 +149,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;color:var(--mu
 .demo{margin-top:18px;background:rgba(255,255,255,.13);border-radius:14px;padding:14px 16px;font-size:14px;text-align:left;line-height:1.6}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:8px;background:var(--field);color:#fff;border-radius:20px;padding:22px;margin-bottom:18px;overflow:hidden}
 .hero p{margin:0}
-.big{font:700 58px/1 Literata,serif;margin:8px 0!important}
+.big{font:700 58px/1 var(--serif);margin:8px 0!important}
 .big small{display:block;font:500 15px "IBM Plex Sans KR",sans-serif;opacity:.88;margin-top:8px}
 .hs{font-size:14px;opacity:.9}
 .hero svg{width:100%;height:auto}
@@ -161,10 +161,13 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;color:var(--mu
 .wlist{list-style:none;margin:12px 0 0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:14px}
 .wlist li{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .wlist li:last-child{border:0}
-.wlist b{font:600 18px Literata,serif}.wlist p{margin:2px 0 0;color:var(--muted)}
+.wlist b{font:600 18px var(--serif)}.wlist p{margin:2px 0 0;color:var(--muted)}
 .stt{font-size:12px;white-space:nowrap;align-self:center;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted)}
 .stt.m{background:var(--field);color:#fff}.stt.l{color:var(--link)}
-.score{font:700 28px Literata,serif;margin-right:auto}
+.score{font:700 28px var(--serif);margin-right:auto}
+h2.sec{font-size:20px;margin:26px 0 12px}
+.panel .dc-h{align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.dc-h .btn{flex:none}
 </style>
 
 <style>
@@ -180,14 +183,14 @@ fieldset{border:0;padding:0;margin:0 0 14px}legend{font-size:14px;color:var(--mu
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:var(--paper);color:var(--ink);border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 22px 44px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:28px 22px;text-align:center;overflow:auto}
 .fb{transform:rotateY(180deg);justify-content:flex-start;padding-top:40px;background-image:linear-gradient(var(--red),var(--red)),repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px);background-size:100% 2px,100% 100%;background-repeat:no-repeat,repeat;background-position:0 24px,0 58px}
 .ff{border-top:5px solid var(--red)}
-.word{font:700 clamp(36px,9vw,58px)/1.05 Literata,serif;margin:4px 0;overflow-wrap:anywhere}
+.word{font:700 clamp(36px,9vw,58px)/1.05 var(--serif);margin:4px 0;overflow-wrap:anywhere}
 .word.sm{font-size:24px}
 .mean{font-size:clamp(22px,5.5vw,28px);font-weight:700;margin:8px 0;line-height:1.3}
-.ex{font:italic 400 17px/1.5 Literata,serif;color:var(--muted);margin:4px 0}
+.ex{font:italic 400 17px/1.5 var(--serif);color:var(--muted);margin:4px 0}
 .memo{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:15px;text-align:left;margin:10px 0 0;width:100%}
 .memo b{color:var(--red);margin-right:6px}
 .tag{position:absolute;top:14px;left:14px;font-size:12px;font-weight:700;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:2px 8px}
-.pos{color:var(--muted);font:italic 400 16px Literata,serif}
+.pos{color:var(--muted);font:italic 400 16px var(--serif)}
 .spk{border:0;background:var(--soft);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--link);margin-top:8px}
 .hint{position:absolute;bottom:14px;left:0;right:0;font-size:13px;color:var(--muted);margin:0}
 .ask{margin-top:auto;padding-top:14px}
@@ -382,6 +385,39 @@ function deckStats(d, srs = {}, now = Date.now()) {
 const newLeft = (d, P) => Math.max(0, (d.newPerDay ?? 15) - (P.nw?.[dkey()]?.[d.id] || 0));
 function accuracy(P) { let c = 0, w = 0; for (const d of Object.values(P.srs || {})) for (const s of Object.values(d || {})) if (s) { c += s.c || 0; w += s.w || 0; } return c + w ? Math.round(c * 100 / (c + w)) : null; }
 function streak(P) { const L = P.log || {}; let n = 0, t = Date.now(); if (!L[dkey(t)]) t -= DAY; while (L[dkey(t)] > 0) { n++; t -= DAY; } return n; }
+/* 학습 분석: 최근 7일 정답률, 자주 틀리는 단어, 시험 기록 */
+function recent(P, days = 7) {
+  const out = []; let n = 0, ok = 0, tracked = 0;
+  for (let i = days - 1; i >= 0; i--) {
+    const k = dkey(Date.now() - i * DAY), dn = P.log?.[k] || 0, has = P.okl && k in P.okl, dok = P.okl?.[k] || 0;
+    out.push({l: '일월화수목금토'[new Date(Date.now() - i * DAY).getDay()], n: dn, pct: has && dn ? Math.round(dok / dn * 100) : null});
+    if (has) { n += dn; ok += dok; tracked++; }
+  }
+  return {days: out, reviews: out.reduce((a, x) => a + x.n, 0), pct: n ? Math.round(ok / n * 100) : null, tracked};
+}
+function weakWords(P, decks, limit = 8) {
+  const m = new Map();
+  for (const d of decks) {
+    const sd = P.srs?.[d.id] || {};
+    for (const w of d.words) { const s = sd[w.id]; if (s?.w) m.set(w.id, {w, deck: d, srs: s.w, test: 0}); }
+  }
+  for (const r of Object.values(P.tests || {})) for (const x of r?.wrong || []) {
+    let e = m.get(x.w);
+    if (!e) { const d = decks.find(d => d.words.some(w => w.id === x.w)); if (!d) continue; e = {w: d.words.find(w => w.id === x.w), deck: d, srs: 0, test: 0}; m.set(x.w, e); }
+    e.test++;
+  }
+  return [...m.values()].map(e => ({...e, total: e.srs + e.test})).sort((a, b) => b.total - a.total).slice(0, limit);
+}
+function testHistory(P) { return Object.entries(P.tests || {}).filter(([, r]) => r).map(([id, r]) => ({id, ...r, title: st.tests.find(t => t.id === id)?.title || '지난 시험'})).sort((a, b) => b.at - a.at); }
+function insightsHTML(P, decks) {
+  const R = recent(P), acc = R.pct ?? accuracy(P), weak = weakWords(P, decks), hist = testHistory(P).slice(0, 5);
+  const mx = Math.max(10, ...R.days.map(x => x.n));
+  return `<div class="figs"><div><b>${acc == null ? '—' : acc + '%'}</b><span>${R.pct != null ? '최근 7일 카드 정답률' : '전체 카드 정답률'}</span></div><div><b>${R.reviews}장</b><span>최근 7일 복습</span></div><div><b>${streak(P)}일</b><span>연속 학습</span></div></div>
+  <section class="panel"><h3>최근 7일 학습</h3><div class="bars">${R.days.map(x => `<div class="bar"><span class="bv">${x.n ? (x.pct != null ? x.pct + '%' : x.n + '장') : ''}</span><div class="bt"><i style="height:${Math.round(x.n / mx * 100)}%"></i></div><span class="bl">${x.l}</span></div>`).join('')}</div><p class="sub">막대 높이는 복습한 카드 수, 위 숫자는 그날 '다시'를 누르지 않은 비율이에요.</p></section>
+  <section class="panel"><h3>자주 틀리는 단어</h3>${weak.length ? `<ol class="wl">${weak.map(x => `<li><b>${esc(x.w.en)}</b><span>${esc(x.w.ko)}</span><em>${x.total}회</em><div class="sub" style="margin:0">카드 ${x.srs}회 · 시험 ${x.test}회</div></li>`).join('')}</ol>` : '<p class="sub">아직 자주 틀린 단어가 없어요.</p>'}</section>
+  ${hist.length ? `<section class="panel"><h3>최근 시험 점수</h3>${hist.map(h => { const p = Math.round(h.score / h.total * 100); return `<div class="db"><div class="db-h"><span>${esc(h.title)}</span><span class="sub">${fmtTime(h.at)} · <b>${h.score}/${h.total}</b> (${p}%)</span></div><div class="meter"><i style="width:${p}%"></i></div></div>`; }).join('')}</section>` : ''}`;
+}
+
 const findDeck = id => st.decks.find(d => d.id === id);
 const sname = sid => st.students.find(s => s.id === sid)?.name || '(삭제된 학생)';
 const dueFor = sid => st.decks.filter(d => d.assigned.includes(sid)).reduce((a, d) => a + deckStats(d, st.progress[sid]?.srs?.[d.id]).due, 0);
@@ -496,9 +532,7 @@ function studentView(sid) {
   const decks = st.decks.filter(d => d.assigned.includes(sid));
   const days = [...Array(7)].map((_, i) => { const t = Date.now() - (6 - i) * DAY; return {n: P.log?.[dkey(t)] || 0, l: '일월화수목금토'[new Date(t).getDay()]}; });
   const mx = Math.max(10, ...days.map(x => x.n));
-  const wrongs = [];
-  for (const d of st.decks) { const sd = P.srs?.[d.id]; if (!sd) continue; for (const w of d.words) if (sd[w.id]?.w) wrongs.push({w, n: sd[w.id].w}); }
-  wrongs.sort((a, b) => b.n - a.n);
+  const wrongs = weakWords(P, st.decks, 10).map(x => ({w: x.w, n: x.total}));
   const tests = st.tests.filter(t => t.assigned?.includes(sid));
   const qn = (st.qa[sid] || []).length;
   return `<button class="backlink" data-go="students">← 학생 목록</button>
@@ -533,8 +567,10 @@ function testView(id) {
   const d = findDeck(t.deckId); const wd = wid => d?.words.find(w => w.id === wid);
   return `<button class="backlink" data-go="tests">← 테스트 목록</button>
   <div class="head"><div><h1>${esc(t.title)}</h1><p class="sub">${esc(d?.title || '삭제된 단어장')} · ${t.wordIds.length}문항 · ${MODE[t.mode]}</p></div><button class="btn ghost danger-t" data-act="delTest" data-id="${esc(t.id)}">테스트 삭제</button></div>
-  ${(t.assigned || []).map(sid => { const r = st.progress[sid]?.tests?.[t.id];
-    return `<section class="panel"><div class="trow" style="padding-top:0"><h3 style="margin:0">${esc(sname(sid))}</h3>${r ? `<span class="row"><span class="score">${r.score} / ${r.total}</span><span class="sub">${fmtTime(r.at)}</span><button class="mini" data-act="retake" data-sid="${esc(sid)}" data-id="${esc(t.id)}">재응시 허용</button></span>` : '<span class="pill">미응시</span>'}</div>
+  ${(t.assigned || []).map(sid => { const P = st.progress[sid] || {}, r = P.tests?.[t.id];
+    const R = recent(P), acc = R.pct ?? accuracy(P), weak = weakWords(P, st.decks.filter(x => x.assigned.includes(sid) || x.id === t.deckId), 5);
+    return `<section class="panel"><div class="trow" style="padding-top:0"><h3 style="margin:0"><button class="link strong" data-go="student:${esc(sid)}">${esc(sname(sid))}</button></h3>${r ? `<span class="row"><span class="score">${r.score} / ${r.total}</span><span class="sub">${fmtTime(r.at)}</span><button class="mini" data-act="retake" data-sid="${esc(sid)}" data-id="${esc(t.id)}">재응시 허용</button></span>` : '<span class="pill">미응시</span>'}</div>
+    <p class="sub" style="margin:8px 0 12px">${R.pct != null ? '최근 7일' : '전체'} 카드 정답률 <b>${acc == null ? '—' : acc + '%'}</b> · 7일 복습 ${R.reviews}장${weak.length ? ` · 자주 틀리는 단어: ${weak.map(x => `<b>${esc(x.w.en)}</b>(${x.total})`).join(', ')}` : ''}</p>
     ${r && r.wrong?.length ? `<div class="tbl"><table class="stack"><thead><tr><th>단어</th><th>정답</th><th>학생 답</th></tr></thead><tbody>${r.wrong.map(x => { const w = wd(x.w); return `<tr><td class="en">${esc(w?.en || '(삭제된 단어)')}</td><td>${esc(x.t === 'spell' ? w?.en : w?.ko)}</td><td class="ex">${esc(x.g || '(빈칸)')}</td></tr>`; }).join('')}</tbody></table></div>` : r ? '<p class="sub">모두 맞혔어요.</p>' : ''}</section>`; }).join('')}`;
 }
 
@@ -606,9 +642,13 @@ function sTestsView() {
 function resultView(id) {
   const t = st.tests.find(x => x.id === id); const r = st.P.tests?.[id]; if (!t || !r) return notFound('stests');
   const d = findDeck(t.deckId);
+  const prev = testHistory(st.P).filter(h => h.id !== id)[0];
+  const pct = Math.round(r.score / r.total * 100), diff = prev ? pct - Math.round(prev.score / prev.total * 100) : null;
   return `<button class="backlink" data-go="stests">← 테스트</button>
-  <section class="hero"><div><p>${esc(t.title)}</p><p class="big">${r.score} / ${r.total}<small>${r.score === r.total ? '만점이에요!' : '맞힌 문제'}</small></p></div>${STACK}</section>
-  ${r.wrong?.length ? `<section class="panel"><h3>틀린 단어</h3><ul class="wlist">${r.wrong.map(x => { const w = d?.words.find(y => y.id === x.w); return `<li><div><b>${esc(w?.en || '')}</b> <span class="pos">${esc(w?.pos || '')}</span><p>${esc(w?.ko || '')}</p></div><span class="stt">내 답: ${esc(x.g || '빈칸')}</span></li>`; }).join('')}</ul></section>` : ''}`;
+  <section class="hero"><div><p>${esc(t.title)}</p><p class="big">${r.score} / ${r.total}<small>${r.score === r.total ? '만점이에요!' : `정답률 ${pct}%`}</small></p>${diff != null ? `<p class="hs">지난 시험보다 ${diff > 0 ? `${diff}%p 올랐어요` : diff < 0 ? `${-diff}%p 내려갔어요` : '그대로예요'}</p>` : ''}</div>${STACK}</section>
+  ${r.wrong?.length ? `<section class="panel"><div class="dc-h"><h3 style="margin:0">이번 시험에서 틀린 단어 ${r.wrong.length}개</h3>${d ? `<button class="btn" data-act="reviewWrong" data-id="${esc(id)}">카드로 바로 복습</button>` : ''}</div><ul class="wlist">${r.wrong.map(x => { const w = d?.words.find(y => y.id === x.w); return `<li><div><b>${esc(w?.en || '')}</b> <span class="pos">${esc(w?.pos || '')}</span><p>${esc(w?.ko || '')}</p></div><span class="stt">내 답: ${esc(x.g || '빈칸')}</span></li>`; }).join('')}</ul></section>` : ''}
+  <h2 class="sec">나의 학습 현황</h2>
+  ${insightsHTML(st.P, st.decks)}`;
 }
 
 function sQaView() {
@@ -621,12 +661,17 @@ function sQaView() {
 }
 
 /* 학습 세션 (선생님 미리보기 겸용) */
-function startStudy(deckId, preview = false, extra = 0) {
+function startStudy(deckId, preview = false, extra = 0, only = null) {
   const d = findDeck(deckId); if (!d) return;
   const srs = preview ? {} : (st.P.srs?.[deckId] || {}); const now = Date.now();
-  const due = d.words.filter(w => srs[w.id]?.r && srs[w.id].d <= now).sort((a, b) => srs[a.id].d - srs[b.id].d).map(w => w.id);
-  const fresh = d.words.filter(w => !srs[w.id]?.r).map(w => w.id).slice(0, preview ? 1e4 : newLeft(d, st.P) + extra);
-  st.session = {deckId, queue: [...due, ...fresh], flipped: false, done: 0, good: 0, preview, srs: {}, back: st.view};
+  let queue;
+  if (only) queue = only.filter(id => d.words.some(w => w.id === id));
+  else {
+    const due = d.words.filter(w => srs[w.id]?.r && srs[w.id].d <= now).sort((a, b) => srs[a.id].d - srs[b.id].d).map(w => w.id);
+    const fresh = d.words.filter(w => !srs[w.id]?.r).map(w => w.id).slice(0, preview ? 1e4 : newLeft(d, st.P) + extra);
+    queue = [...due, ...fresh];
+  }
+  st.session = {deckId, queue, flipped: false, done: 0, good: 0, preview, srs: {}, back: st.view};
   st.view = 'study'; render(); scrollTo(0, 0);
 }
 function curSrs() { const ss = st.session; return ss.preview ? ss.srs : (st.P.srs?.[ss.deckId] || {}); }
@@ -663,6 +708,7 @@ function rate(g) {
   else {
     const today = dkey(); const patch = {srs: {[ss.deckId]: {[wid]: ns}}, log: {[today]: (st.P.log?.[today] || 0) + 1}, last: Date.now()};
     if (!prev?.r) patch.nw = {[today]: {[ss.deckId]: (st.P.nw?.[today]?.[ss.deckId] || 0) + 1}};
+    if (g > 1) patch.okl = {[today]: (st.P.okl?.[today] || 0) + 1};
     patchProgress(patch);
   }
   ss.done++;
@@ -791,6 +837,7 @@ const ACT = {
 
   /* 학생 학습 */
   study(t) { startStudy(t.dataset.id); },
+  reviewWrong(t) { const id = t.dataset.id, test = st.tests.find(x => x.id === id), r = st.P.tests?.[id]; if (test && r) startStudy(test.deckId, false, 0, shuffle(r.wrong.map(x => x.w))); },
   studyMore(t) { startStudy(t.dataset.id, false, 5); },
   flip() { flip(); },
   rate(t) { rate(+t.dataset.g); },
