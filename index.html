@@ -1238,7 +1238,13 @@ app.addEventListener('click', e => {
   if (t.dataset.go) return go(t.dataset.go);
   ACT[t.dataset.act]?.(t, e);
 });
-app.addEventListener('submit', e => { e.preventDefault(); ACT[e.target.dataset.submit]?.(e.target, e); });
+let compEnd = 0;
+app.addEventListener('compositionend', () => { compEnd = Date.now(); });
+app.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.isComposing || Date.now() - compEnd < 120) return; // 일본어·한국어 입력기 변환용 Enter는 제출로 보지 않음
+  Promise.resolve(ACT[e.target.dataset.submit]?.(e.target, e)).finally(() => { if (pendingRender) { const f = document.activeElement; render(); if (f?.name && f.form?.dataset.submit) app.querySelector(`form[data-submit="${f.form.dataset.submit}"] [name="${f.name}"]`)?.focus(); } });
+});
 app.addEventListener('change', e => { const t = e.target.closest('[data-change]'); if (t) ACT[t.dataset.change]?.(t, e); });
 app.addEventListener('input', e => { if (e.target.matches('[data-range]')) { const v = +e.target.value, o = document.getElementById(e.target.dataset.range); if (o) o.textContent = fmtMin(v); const ex = document.getElementById('unit-ex'); if (ex) ex.textContent = `알고 있음 → ${fmtMin(v)} 뒤, 확실히 앎 → ${fmtMin(v * 4)} 뒤`; return; } if (e.target.matches('[data-filter]')) { const q = e.target.value.trim().toLowerCase(); app.querySelectorAll('.wlist li').forEach(li => li.hidden = q && !li.dataset.k.includes(q)); } });
 addEventListener('keydown', e => {
