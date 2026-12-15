@@ -493,18 +493,52 @@ addEventListener('visibilitychange', () => { if (document.visibilityState === 'h
 setInterval(() => { if (st.role === 'student' && st.view === 'home' && !typing() && st.decks.some(d => isCram(d))) render(); }, 30000);
 addEventListener('pagehide', flushProgress);
 
-/* ───────── 간격 반복 (SM-2 단순화) ───────── */
-function schedule(prev, g, unit = 0) {
-  const s = prev ? {...prev} : {e: 2.5, i: 0, r: 0, l: 0, c: 0, w: 0};
-  const pi = s.i || 0, now = Date.now();
-  s.r = (s.r || 0) + 1; s.t = now;
-  if (g === 1) { if (pi >= 1) s.l = (s.l || 0) + 1; s.w = (s.w || 0) + 1; s.i = 0; s.e = Math.max(1.3, s.e - 0.2); s.d = now + 60e3; return s; }
-  s.c = (s.c || 0) + 1;
-  if (g === 2) { s.i = pi < 1 ? 1 : Math.max(pi + 1, Math.round(pi * 1.2)); s.e = Math.max(1.3, s.e - 0.15); }
-  if (g === 3) { s.i = pi < 1 ? 1 : pi < 3 ? 3 : Math.max(pi + 1, Math.round(pi * s.e)); }
-  if (g === 4) { s.i = pi < 1 ? 4 : Math.max(pi + 2, Math.round(pi * s.e * 1.3)); s.e += 0.15; }
-  s.d = unit ? now + s.i * unit * 60e3 : sod(now) + s.i * DAY;
-  return s;
+/* ───────── 간격 반복: Anki 기본 스케줄러(SM-2 변형)와 같은 규칙 ─────────
+   상태 q: 0 새 카드 · 1 학습 단계 · 2 복습 · 3 재학습(복습 중 틀림)
+   학습 단계 1분 → 10분, 졸업 간격 1일, '확실히 앎' 졸업 4일, 재학습 단계 10분
+   복습: 아리송 = 간격×1.2 / 알고 있음 = (간격+지연/2)×난이도 / 확실히 = (간격+지연)×난이도×1.3
+   난이도(ease) 시작 250%, 모르겠음 −20, 아리송 −15, 확실히 +15, 최저 130% */
+const ANKI = {learn: [1, 10], relearn: [10], grad: 1, easy: 4, ease0: 2.5, hardMul: 1.2, easyBonus: 1.3, lapseMul: 0, minIvl: 1, maxIvl: 36500, aheadMin: 20};
+const qOf = s => !s?.r ? 0 : s.q != null ? s.q : (s.i >= 1 ? 2 : 1);
+function stepDelay(steps, k, g) {           // 학습 단계에서 '아리송함' 지연(분): Anki 규칙
+  if (g === 2) { if (k === 0) return steps.length > 1 ? (steps[0] + steps[1]) / 2 : Math.min(steps[0] * 1.5, steps[0] + 1440); return steps[k]; }
+  return steps[k];
+}
+function fuzzIvl(ivl) {                      // Anki와 같은 범위의 무작위 흔들기 (같은 날 몰림 방지)
+  if (ivl < 2.5) return ivl;
+  const f = (Math.min(ivl, 7) - 2.5) * 0.15 + Math.max(0, Math.min(ivl, 20) - 7) * 0.1 + Math.max(0, ivl - 20) * 0.05, d = Math.max(1, Math.round(f));
+  return Math.round(ivl - d + Math.random() * (2 * d + 1) - 0.5);
+}
+function schedule(prev, g, unit = 0, fuzz = true) {
+  const s = prev ? {...prev} : {e: ANKI.ease0, i: 0, r: 0, l: 0, c: 0, w: 0};
+  const q0 = qOf(prev), now = Date.now(), pi = s.i || 0;
+  const dueAt = ivl => unit ? now + ivl * unit * 60e3 : sod(now) + ivl * DAY;
+  const later = mins => { s.d = now + mins * 60e3; };
+  const graduate = ivl => { ivl = Math.min(ANKI.maxIvl, Math.max(1, Math.round(ivl))); s.q = 2; s.k = 0; s.i = ivl; delete s.li; s.d = dueAt(ivl); };
+  s.r = (s.r || 0) + 1; s.t = now; s.e = s.e || ANKI.ease0;
+  if (g === 1) s.w = (s.w || 0) + 1; else s.c = (s.c || 0) + 1;
+  if (q0 === 2) {                            // 복습 카드
+    const late = Math.max(0, unit ? (now - (s.d || now)) / (unit * 60e3) : Math.round((sod(now) - sod(s.d || now)) / DAY));
+    if (g === 1) {                           // 잊어버림 → 재학습
+      s.l = (s.l || 0) + 1; s.e = Math.max(1.3, s.e - 0.2); s.li = Math.max(ANKI.minIvl, Math.round(pi * ANKI.lapseMul));
+      s.q = 3; s.k = 0; s.i = 0; later(ANKI.relearn[0]); return s;
+    }
+    const fz = x => fuzz ? fuzzIvl(x) : x;
+    const hard = Math.max(pi + 1, pi * ANKI.hardMul);
+    const good = Math.max(hard + 1, (pi + late / 2) * s.e);
+    const easy = Math.max(good + 1, (pi + late) * s.e * ANKI.easyBonus);
+    if (g === 2) { s.e = Math.max(1.3, s.e - 0.15); graduate(fz(hard)); }
+    if (g === 3) graduate(fz(good));
+    if (g === 4) { s.e += 0.15; graduate(fz(easy)); }
+    return s;
+  }
+  // 새 카드 · 학습 단계 · 재학습 단계
+  const re = q0 === 3, steps = re ? ANKI.relearn : ANKI.learn, k = q0 === 0 ? 0 : Math.min(s.k || 0, steps.length - 1);
+  if (q0 === 0) s.q = 1;
+  if (g === 1) { s.k = 0; s.i = 0; later(steps[0]); return s; }
+  if (g === 2) { s.k = k; s.i = 0; later(stepDelay(steps, k, 2)); return s; }
+  if (g === 3) { if (k + 1 < steps.length) { s.k = k + 1; s.i = 0; later(steps[k + 1]); return s; } graduate(re ? (s.li || 1) : ANKI.grad); return s; }
+  graduate(re ? (s.li || 1) + 1 : ANKI.easy); return s;   // 확실히 앎: 단계를 건너뛰고 바로 졸업
 }
 function deckStats(d, srs = {}, now = Date.now()) {
   const o = {total: d.words.length, n: 0, due: 0, learn: 0, mast: 0};
@@ -670,7 +704,7 @@ function deckView(id) {
     <div class="modes">${[['daily', '하루 단위', '매일 새 단어 몇 개씩, 복습은 며칠 간격으로'], ['cram', '전체 집중 모드', '시험 직전용 — 모든 단어를 바로, 복습은 분 단위로']].map(([m, b, t]) => `<button class="mode${allMode(d) === m ? ' on' : ''}" data-act="deckMode" data-m="${m}"><b>${d.assigned.length > 1 ? '모두 ' : ''}${b}</b><span>${t}</span></button>`).join('')}</div>
     ${d.assigned.length ? `<div class="permode"><p class="sub" style="margin:0 0 8px">위 버튼은 배정된 학생 모두에게 적용돼요. 학생마다 따로 정하려면 아래에서 바꾸세요.${allMode(d) === 'mixed' ? ' <b>지금은 학생마다 달라요.</b>' : ''}</p>${d.assigned.map(sid => { const m = modeOf(d, sid); return `<div class="pm"><b>${esc(sname(sid))}</b><div class="segb"><button class="${m === 'daily' ? 'on' : ''}" data-act="stuMode" data-sid="${esc(sid)}" data-m="daily">하루 단위</button><button class="${m === 'cram' ? 'on cr' : ''}" data-act="stuMode" data-sid="${esc(sid)}" data-m="cram">집중 모드</button></div></div>`; }).join('')}</div>` : ''}
     ${anyCram(d) ? `<div class="unit"><label for="unit-r">집중 모드 복습 간격 단위 <output id="unit-o">${fmtMin(d.unit || 20)}</output></label><input id="unit-r" type="range" min="10" max="60" step="5" value="${d.unit || 20}" data-change="deckUnit" data-range="unit-o"><div class="unit-x"><span>10분</span><span>30분</span><span>1시간</span></div>
-      <p class="sub">'하루' 대신 이 시간이 한 칸이에요. 지금 설정이면 <b id="unit-ex">알고 있음 → ${fmtMin(d.unit || 20)} 뒤, 확실히 앎 → ${fmtMin((d.unit || 20) * 4)} 뒤</b> 다시 나와요. 집중 모드 학생의 기록에 ${fmtMin(d.unit || 20)}마다 정답률이 그려져요.</p></div>` : ''}
+      <p class="sub">'하루' 대신 이 시간이 한 칸이에요. 지금 설정이면 새 단어는 1분 → 10분 단계를 거친 뒤 <b id="unit-ex">${fmtMin(d.unit || 20)} 뒤 (확실히 앎이면 ${fmtMin((d.unit || 20) * 4)} 뒤)</b> 다시 나오고, 그다음부터는 Anki처럼 간격 × 난이도로 늘어나요. 집중 모드 학생의 기록에 ${fmtMin(d.unit || 20)}마다 정답률이 그려져요.</p></div>` : ''}
     <div class="row" style="margin-top:14px;gap:8px 20px">${allMode(d) === 'cram' ? '' : `<label class="inline" style="margin:0">하루에 새 단어 <input type="number" class="num" min="1" max="200" value="${d.newPerDay ?? 15}" data-change="deckNew"> 개씩${allMode(d) === 'mixed' ? ' <span class="sub">(하루 단위 학생만)</span>' : ''}</label>`}
     <label class="inline" style="margin:0">언어 <select data-change="deckLang" style="width:auto"><option value="en"${isJa(d) ? '' : ' selected'}>영어</option><option value="ja"${isJa(d) ? ' selected' : ''}>일본어</option></select></label></div></section>
   <section class="panel"><h3>단어 추가</h3>
@@ -1082,14 +1116,28 @@ function startStudy(deckId, preview = false, extra = 0, only = null, practice = 
     const fresh = d.words.filter(w => !srs[w.id]?.r).map(w => w.id).slice(0, preview ? 1e4 : newLeft(d, st.P) + extra);
     queue = [...due, ...fresh];
   }
-  st.session = {deckId, queue, flipped: false, done: 0, good: 0, preview: preview || practice, practice, srs: {}, back: st.view};
+  st.session = {deckId, queue, flipped: false, done: 0, good: 0, preview: preview || practice, practice, srs: {}, back: st.view, lt: {}};
+  if (!practice && !only) for (const id of queue) { const x = srs[id]; if (x?.r && (qOf(x) === 1 || qOf(x) === 3)) st.session.lt[id] = x.d; }
+  pickNext();
   st.view = 'study'; render(); scrollTo(0, 0);
+}
+/* 다음 카드 고르기: 시간이 된 학습 단계 카드 → 복습·새 카드 → 20분 안에 돌아올 학습 카드 (Anki와 같은 순서) */
+function pickNext() {
+  const ss = st.session; if (!ss || ss.practice || !ss.queue.length) return;
+  const now = Date.now(), L = ss.queue.filter(id => ss.lt[id] != null).sort((a, b) => ss.lt[a] - ss.lt[b]);
+  let id = L.find(x => ss.lt[x] <= now);
+  if (!id) id = ss.queue.find(x => ss.lt[x] == null);
+  if (!id && L.length && ss.lt[L[0]] <= now + ANKI.aheadMin * 60e3) id = L[0];
+  if (!id) id = L[0];
+  if (id && ss.queue[0] !== id) { ss.queue.splice(ss.queue.indexOf(id), 1); ss.queue.unshift(id); }
 }
 function curSrs() { const ss = st.session; return ss.preview ? ss.srs : (st.P.srs?.[ss.deckId] || {}); }
 function rateHTML() {
   const ss = st.session; if (!ss.flipped) return `<button class="btn flipbtn" data-act="flip">뜻 보기</button>`;
   const cur = curSrs()[ss.queue[0]];
-  return [['아예 모르겠음', 'again'], ['아리송함', 'hard'], ['알고 있음', 'good'], ['확실히 앎', 'easy']].map(([l, c], i) => `<button class="rb ${c}" data-act="rate" data-g="${i + 1}"><b>${l}</b><small>${ss.practice ? (i ? '다음 단어' : '조금 뒤 다시') : i ? fmtIvD(schedule(cur, i + 1, unitOf(findDeck(ss.deckId))).i, findDeck(ss.deckId)) : '1분 뒤'}</small></button>`).join('');
+  const dk = findDeck(ss.deckId), now = Date.now();
+  const lab = g => { const n = schedule(cur, g, ss.preview && !ss.practice ? 0 : unitOf(dk), false); return n.q === 2 ? fmtIvD(n.i, dk) : fmtMin(Math.max(1, Math.round((n.d - now) / 60e3))); };
+  return [['아예 모르겠음', 'again'], ['아리송함', 'hard'], ['알고 있음', 'good'], ['확실히 앎', 'easy']].map(([l, c], i) => `<button class="rb ${c}" data-act="rate" data-g="${i + 1}"><b>${l}</b><small>${ss.practice ? (i ? '다음 단어' : '조금 뒤 다시') : lab(i + 1) + ' 뒤'}</small></button>`).join('');
 }
 function studyView() {
   const ss = st.session, d = findDeck(ss.deckId);
@@ -1129,7 +1177,9 @@ function rate(g) {
     patchProgress({hist: {[today]: kmNow(st.P, st.decks)}});
   }
   ss.done++;
-  if (g === 1) ss.queue.splice(Math.min(3, ss.queue.length), 0, wid); else ss.good++;
+  if (g > 1) ss.good++;
+  if (ss.practice) { if (g === 1) ss.queue.splice(Math.min(3, ss.queue.length), 0, wid); }
+  else { delete ss.lt[wid]; if (ns.q === 1 || ns.q === 3) { ss.queue.push(wid); ss.lt[wid] = ns.d; } pickNext(); }
   ss.flipped = false; render();
 }
 let VOICES = [];
@@ -1344,7 +1394,7 @@ app.addEventListener('submit', e => {
   Promise.resolve(ACT[e.target.dataset.submit]?.(e.target, e)).finally(() => { if (pendingRender) { const f = document.activeElement; render(); if (f?.name && f.form?.dataset.submit) app.querySelector(`form[data-submit="${f.form.dataset.submit}"] [name="${f.name}"]`)?.focus(); } });
 });
 app.addEventListener('change', e => { const t = e.target.closest('[data-change]'); if (t) ACT[t.dataset.change]?.(t, e); });
-app.addEventListener('input', e => { if (e.target.matches('[data-range]')) { const v = +e.target.value, o = document.getElementById(e.target.dataset.range); if (o) o.textContent = fmtMin(v); const ex = document.getElementById('unit-ex'); if (ex) ex.textContent = `알고 있음 → ${fmtMin(v)} 뒤, 확실히 앎 → ${fmtMin(v * 4)} 뒤`; return; } if (e.target.matches('[data-filter]')) { const q = e.target.value.trim().toLowerCase(); app.querySelectorAll('.wlist li').forEach(li => li.hidden = q && !li.dataset.k.includes(q)); } });
+app.addEventListener('input', e => { if (e.target.matches('[data-range]')) { const v = +e.target.value, o = document.getElementById(e.target.dataset.range); if (o) o.textContent = fmtMin(v); const ex = document.getElementById('unit-ex'); if (ex) ex.textContent = `${fmtMin(v)} 뒤 (확실히 앎이면 ${fmtMin(v * 4)} 뒤)`; return; } if (e.target.matches('[data-filter]')) { const q = e.target.value.trim().toLowerCase(); app.querySelectorAll('.wlist li').forEach(li => li.hidden = q && !li.dataset.k.includes(q)); } });
 addEventListener('keydown', e => {
   if (!$('#modal').hidden) { if (e.key === 'Escape') closeModal(); return; }
   const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT|BUTTON/.test(a.tagName)) return;
