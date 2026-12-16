@@ -249,6 +249,11 @@ h3 .sub{font-weight:400;margin-left:6px;display:inline}
 .sdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}.sdot.ok{background:var(--ok)}.sdot.no{background:var(--red);box-shadow:0 0 0 3px #fde7e7}
 .idletag{margin-left:8px;font-size:11px;font-weight:700;color:#b3262a;background:#fde7e7;border-radius:99px;padding:2px 8px;white-space:nowrap}
 tr.idle td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+.mgr{margin-top:18px}.mgr .sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px;margin:12px 0}
+.mgr .sl label{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin:0;color:var(--ink);font-weight:600;cursor:pointer}
+.mgr .sl input{width:20px;height:20px;margin:0;accent-color:var(--link)}.mgr .sl label:has(input:checked){border-color:var(--link);background:var(--soft)}
+.mgr .sl small{margin-left:auto;font-weight:400;color:var(--sub);font-size:12px}
+.mgr .onoff{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;margin-left:6px;vertical-align:2px}.mgr .onoff.on{background:#dcf3e6;color:#11633b}.mgr .onoff.off{background:var(--soft);color:var(--sub)}
 .todaybar{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 16px;margin-bottom:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;font-size:15px}
 .bigspk{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:14px auto 4px;border:0;background:var(--soft);color:var(--link);width:120px;height:120px;border-radius:50%;justify-content:center;cursor:pointer;font-weight:700}
 .bigspk svg{width:44px;height:44px}
@@ -736,7 +741,16 @@ function studentsView() {
     const P = st.progress[s.id] || {}; const acc = accuracy(P);
     const did = (P.log?.[dkey()] || 0) > 0;
     return `<tr${did ? '' : ' class="idle"'}><td><span class="sdot ${did ? 'ok' : 'no'}" title="${did ? '오늘 공부했어요' : '오늘 아직 공부하지 않았어요'}"></span><button class="link strong" data-go="student:${esc(s.id)}">${esc(s.name)}</button>${did ? '' : '<span class="idletag">오늘 미학습</span>'}</td><td><button class="code" data-act="copy" data-v="${esc(s.code)}" title="복사">${esc(s.code)}</button></td><td class="num">${P.log?.[dkey()] || 0}장</td><td class="num">${dueFor(s.id)}장</td><td class="num">${acc == null ? '—' : acc + '%'}</td><td class="num">${streak(P)}일</td><td>${fmtAgo(P.last)}</td></tr>`;
-  }).join('')}</tbody></table></div>` : `<p class="empty">아직 학생이 없어요.</p>`}`;
+  }).join('')}</tbody></table></div>${mgrHTML()}` : `<p class="empty">아직 학생이 없어요.</p>`}`;
+}
+/* 학생 관리 시스템: 체크한 학생이 정한 시각까지 공부하지 않으면 선생님 메일로 알림 (메일은 Google Apps Script가 보냄) */
+function mgrHTML() {
+  const on = st.students.filter(s => s.alert), h = on[0]?.alertH ?? 21;
+  return `<form class="panel mgr" data-submit="saveMgr"><h3>학생 관리 시스템 <span class="onoff ${on.length ? 'on' : 'off'}">${on.length ? `${on.length}명 적용 중` : '꺼짐'}</span></h3>
+  <p class="sub">체크한 학생이 <b>${h}시</b>까지 그날 카드를 한 장도 넘기지 않으면 선생님 메일로 알림이 가요. 학생에게는 보이지 않아요.</p>
+  <div class="sl">${st.students.map(s => { const did = (st.progress[s.id]?.log?.[dkey()] || 0) > 0; return `<label><input type="checkbox" name="s" value="${esc(s.id)}"${s.alert ? ' checked' : ''}>${esc(s.name)}<small>${did ? '오늘 함' : '오늘 아직'}</small></label>`; }).join('')}</div>
+  <div class="row"><label class="inline" style="margin:0">알림 시각 <select name="h" style="width:auto">${[18, 19, 20, 21, 22, 23].map(x => `<option value="${x}"${x === h ? ' selected' : ''}>${x}시</option>`).join('')}</select></label><button class="btn">저장</button></div>
+  <p class="sub" style="margin-top:10px">메일은 정한 시각부터 15분 안에 한 번 와요. 체크한 학생이 모두 공부했으면 메일이 오지 않아요.</p></form>`;
 }
 
 /* 성장 그래프: 학습한 단어·아는 단어·익힌 단어, 7일 평균 정답률 */
@@ -1332,6 +1346,11 @@ const ACT = {
   practice(t) { const back = st.session?.back; startStudy(t.dataset.id, false, 0, null, true); if (back) st.session.back = back; },
   statDeck(t) { st.statDeck = t.dataset.id || null; st.statAll = false; render(); },
   statAll() { st.statAll = !st.statAll; render(); },
+  async saveMgr(f) {
+    const ids = new Set([...f.querySelectorAll('[name=s]:checked')].map(x => x.value)), h = +f.h.value || 21;
+    for (const x of st.students) { const data = {alert: ids.has(x.id), alertH: h}; if (x.alert === data.alert && (x.alertH ?? 21) === h) continue; Object.assign(x, data); await W.merge('students/' + x.id, data); }
+    toast(ids.size ? `${ids.size}명 · ${h}시 기준으로 저장했어요` : '학생 관리 시스템을 껐어요'); render();
+  },
   async saveNote(f) {
     const name = f.en.value.trim(), date = f.ed.value, data = {exam: name && date ? {name, date} : null, msg: f.msg.value.trim()};
     const targets = f.all.checked ? st.students : st.students.filter(x => x.id === f.dataset.sid);
