@@ -257,6 +257,9 @@ tr.idle td:first-child{box-shadow:inset 4px 0 0 var(--red)}
 .todaybar{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 16px;margin-bottom:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;font-size:15px}
 .bigspk{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:14px auto 4px;border:0;background:var(--soft);color:var(--link);width:120px;height:120px;border-radius:50%;justify-content:center;cursor:pointer;font-weight:700}
 .bigspk svg{width:44px;height:44px}
+.exb{display:grid;justify-items:center;gap:8px;margin-top:10px}.exb .btn{display:inline-flex;align-items:center;gap:8px}.exb .sub{margin:0;font-size:13px;text-align:center}
+.exo{display:none;align-items:flex-start;gap:10px;margin:12px 0;color:var(--ink);font-weight:600;cursor:pointer}.exo input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--link)}.exo small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+form:has([name=mode] option[value=listen]:checked) .exo,form:has([name=mode] option[value=mix]:checked) .exo{display:flex}
 .lis{display:grid;gap:10px;margin-top:14px;text-align:left}.lis label{color:var(--ink);font-weight:600}.lis input{font-size:19px}
 .h4{margin:18px 0 8px;font-size:15px}.h4 .sub{font-weight:400;margin-left:6px}
 .upc{color:var(--ok)}.dnc{color:var(--red)}
@@ -1009,17 +1012,18 @@ function testsView() {
       <label>유형<select name="mode"><option value="choice">뜻 고르기 (4지선다)</option><option value="spell">철자 쓰기 (뜻 보고 영어로)</option><option value="listen">듣고 쓰기 (발음 듣고 철자+뜻)</option><option value="mix">섞어서 (세 유형 모두)</option></select></label>
       <label>출제 방식<select name="pick"><option value="rand">무작위</option><option value="wrong">많이 틀린 단어 먼저</option></select></label>
     </div>
+    <label class="exo"><input type="checkbox" name="ex" checked><span>듣고 쓰기에서 단어 다음에 예문도 읽어 주기<small>단어장의 예문 칸을 읽어요. 예문이 없는 단어는 단어만 읽어요.</small></span></label>
     <fieldset><legend>응시 학생</legend><div class="chips">${st.students.map(s => `<label class="chip"><input type="checkbox" name="s" value="${esc(s.id)}" checked>${esc(s.name)}</label>`).join('') || '<span class="sub">학생을 먼저 추가하세요.</span>'}</div></fieldset>
     <button class="btn" ${decks.length && st.students.length ? '' : 'disabled'}>테스트 내기</button>
   </form>
-  ${st.tests.length ? `<section class="panel"><h3>낸 테스트</h3>${st.tests.map(t => `<div class="trow"><div><button class="link strong" data-go="test:${esc(t.id)}">${esc(t.title)}</button><p class="sub">${esc(findDeck(t.deckId)?.title || '삭제된 단어장')} · ${t.wordIds.length}문항 · ${MODE[t.mode]}</p></div><div class="chips">${(t.assigned || []).map(sid => { const r = st.progress[sid]?.tests?.[t.id]; return `<span class="pill${r ? ' done' : ''}">${esc(sname(sid))} ${r ? `${r.score}/${r.total}` : '미응시'}</span>`; }).join('')}</div></div>`).join('')}</section>` : ''}`;
+  ${st.tests.length ? `<section class="panel"><h3>낸 테스트</h3>${st.tests.map(t => `<div class="trow"><div><button class="link strong" data-go="test:${esc(t.id)}">${esc(t.title)}</button><p class="sub">${esc(findDeck(t.deckId)?.title || '삭제된 단어장')} · ${t.wordIds.length}문항 · ${MODE[t.mode]}${t.ex ? ' + 예문' : ''}</p></div><div class="chips">${(t.assigned || []).map(sid => { const r = st.progress[sid]?.tests?.[t.id]; return `<span class="pill${r ? ' done' : ''}">${esc(sname(sid))} ${r ? `${r.score}/${r.total}` : '미응시'}</span>`; }).join('')}</div></div>`).join('')}</section>` : ''}`;
 }
 
 function testView(id) {
   const t = st.tests.find(x => x.id === id); if (!t) return notFound('tests');
   const d = findDeck(t.deckId); const wd = wid => d?.words.find(w => w.id === wid);
   return `<button class="backlink" data-go="tests">← 테스트 목록</button>
-  <div class="head"><div><h1>${esc(t.title)}</h1><p class="sub">${esc(d?.title || '삭제된 단어장')} · ${t.wordIds.length}문항 · ${MODE[t.mode]}</p></div><button class="btn ghost danger-t" data-act="delTest" data-id="${esc(t.id)}">테스트 삭제</button></div>
+  <div class="head"><div><h1>${esc(t.title)}</h1><p class="sub">${esc(d?.title || '삭제된 단어장')} · ${t.wordIds.length}문항 · ${MODE[t.mode]}${t.ex ? ' + 예문' : ''}</p></div><button class="btn ghost danger-t" data-act="delTest" data-id="${esc(t.id)}">테스트 삭제</button></div>
   ${(t.assigned || []).map(sid => { const P = st.progress[sid] || {}, r = P.tests?.[t.id];
     const R = recent(P), acc = R.pct ?? accuracy(P), weak = weakWords(P, st.decks.filter(x => x.assigned.includes(sid) || x.id === t.deckId), 5);
     return `<section class="panel"><div class="trow" style="padding-top:0"><h3 style="margin:0"><button class="link strong" data-go="student:${esc(sid)}">${esc(sname(sid))}</button></h3>${r ? `<span class="row"><span class="score">${r.score} / ${r.total}</span><span class="sub">${fmtTime(r.at)}</span><button class="mini" data-act="retake" data-sid="${esc(sid)}" data-id="${esc(t.id)}">재응시 허용</button></span>` : '<span class="pill">미응시</span>'}</div>
@@ -1206,7 +1210,24 @@ try { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices
 const pickVoice = lang => { const n = v => v.lang.replace('_', '-'), vs = VOICES.filter(v => n(v).toLowerCase().startsWith(lang.slice(0, 2))); return vs.find(v => v.localService && n(v) === lang) || vs.find(v => v.localService) || vs.find(v => n(v) === lang) || vs[0] || null; };
 let warmed = false;
 addEventListener('pointerdown', () => { if (warmed) return; warmed = true; try { loadVoices(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {} }, {passive: true});
-function speak(t, lang = 'en-US') { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = lang; const v = pickVoice(lang); if (v) u.voice = v; u.rate = .9; speechSynthesis.speak(u); } catch { toast('이 기기에서는 발음 듣기를 쓸 수 없어요'); } }
+let sayT = 0, sayU = null; // sayU: 재생 중 발화를 붙잡아 둠(크롬이 onend 전에 지워 버리는 것 방지)
+function stopSay() { clearTimeout(sayT); sayU = null; try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {} }
+function speak(t, lang = 'en-US', then) {
+  stopSay();
+  try {
+    const u = new SpeechSynthesisUtterance(t); u.lang = lang; const v = pickVoice(lang); if (v) u.voice = v; u.rate = .9; sayU = u;
+    if (then) { const next = () => { if (sayU !== u) return; clearTimeout(sayT); sayT = setTimeout(then, 700); }; u.onend = next; const chk = () => { if (sayU === u) speechSynthesis.speaking ? sayT = setTimeout(chk, 1000) : next(); }; sayT = setTimeout(chk, 3500); }
+    speechSynthesis.speak(u);
+  } catch { toast('이 기기에서는 발음 듣기를 쓸 수 없어요'); }
+}
+/* 예문을 소리로 읽을 수 있게 정리: 한국어 해석과 강조 괄호를 빼서 뜻이 들리지 않게 함 */
+function exSay(w) {
+  let t = String(w?.ex || '').split(/\r?\n/)[0], b;
+  do { b = t; t = t.replace(/[(（\[［][^()（）\[\]［］]*[\uac00-\ud7a3][^()（）\[\]［］]*[)）\]］]/g, ' '); } while (t !== b);
+  t = t.replace(/[【】「」『』*_<>]/g, '').replace(/[(（\[［]?[\uac00-\ud7a3][\s\S]*$/, '').replace(/\s+/g, ' ').trim();
+  return /[a-z\u3040-\u30ff\u4e00-\u9fff]/i.test(t) && t.toLowerCase() !== String(w.en).toLowerCase() ? t : '';
+}
+function sayQ(q, part) { const l = q.ja ? 'ja-JP' : 'en-US', w = q.rd || q.en; if (part === 'ex') speak(q.sx, l); else speak(w, l, q.sx && part !== 'word' ? () => speak(q.sx, l) : null); }
 
 /* 테스트 풀기 */
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
@@ -1216,12 +1237,13 @@ function takeTestView() {
   return `<div class="study"><div class="st-top"><button class="chip-btn" data-act="quitTest">← 그만두기</button><span class="st-title">${esc(T.title)}</span><span class="st-left">${T.i + 1} / ${T.qs.length}</span></div><div class="st-meter"><i style="width:${T.i / T.qs.length * 100}%"></i></div>
   <div class="qcard">${q.type === 'choice'
     ? `<p class="qlab">알맞은 뜻을 고르세요</p><p class="word">${esc(q.en)}</p><div class="opts">${q.opts.map((o, i) => `<button class="opt" data-act="choose" data-i="${i}"><span>${i + 1}</span>${esc(o)}</button>`).join('')}</div>`
-    : q.type === 'listen' ? `<p class="qlab">발음을 듣고 ${q.ja ? '일본어(히라가나 가능)' : '철자'}와 뜻을 모두 쓰세요</p><button class="bigspk" data-act="replay" aria-label="다시 듣기">${SPK}<span>다시 듣기</span></button>
+    : q.type === 'listen' ? `<p class="qlab">발음을 듣고 ${q.ja ? '일본어(히라가나 가능)' : '철자'}와 뜻을 모두 쓰세요</p><button class="bigspk" data-act="replay" aria-label="다시 듣기">${SPK}<span>${q.sx ? '단어 듣기' : '다시 듣기'}</span></button>${q.sx ? `<div class="exb"><button class="btn ghost" data-act="replayEx">${SPK}예문 듣기</button><p class="sub">예문에서는 단어 모양이 바뀔 수 있어요. 처음에 들은 단어 그대로 쓰세요.</p></div>` : ''}
       <form class="lis" data-submit="listenAns"><label>${q.ja ? '일본어' : '철자'}<input name="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${q.ja ? '들은 단어' : '들은 단어의 철자'}" data-next="m"${q.ja ? ' lang="ja"' : ''}></label><label>뜻<input name="m" autocomplete="off" placeholder="우리말 뜻"></label><button class="btn">다음</button></form>`
     : `<p class="qlab">${q.ja ? TT({lang: 'ja'}).spell : TT().spell}</p><p class="mean">${esc(q.ko)} <span class="pos">${esc(q.pos)}</span></p><form class="spell" data-submit="spell"><input name="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${q.ja ? '일본어로 입력' : '영어로 입력'}" aria-label="답"${q.ja ? ' lang="ja"' : ''}><button class="btn">다음</button></form>`}</div></div>`;
 }
-function afterQ() { const q = st.test?.qs[st.test.i]; if (!q) return; if (q.type === 'listen') { setTimeout(() => speak(q.rd || q.en, q.ja ? 'ja-JP' : 'en-US'), 250); } app.querySelector('.spell input, .lis input')?.focus(); }
+function afterQ() { const q = st.test?.qs[st.test.i]; if (!q) return; if (q.type === 'listen') { setTimeout(() => { if (st.test?.qs[st.test.i] === q) sayQ(q); }, 250); } app.querySelector('.spell input, .lis input')?.focus(); }
 function answer(given, gm) {
+  stopSay();
   const T = st.test, q = T.qs[T.i];
   const spOk = g => q.ja ? [q.en, q.rd].filter(Boolean).flatMap(x => x.split(/[\/,;、]/)).map(normJa).includes(normJa(g)) && normJa(g) !== '' : q.en.split(/[\/,;]/).map(norm).includes(norm(g));
   let a;
@@ -1332,7 +1354,9 @@ const ACT = {
     let pool = shuffle(d.words);
     if (f.pick.value === 'wrong') { const wc = id => assigned.reduce((a, sid) => a + (st.progress[sid]?.srs?.[d.id]?.[id]?.w || 0), 0); pool.sort((a, b) => wc(b.id) - wc(a.id)); }
     const id = newId(), t = {title: f.title.value.trim() || `${d.title} 테스트`, deckId: d.id, wordIds: pool.slice(0, n).map(w => w.id), mode: f.mode.value, assigned, createdAt: Date.now()};
-    st.tests.unshift({id, ...t}); W.set('tests/' + id, t); toast('테스트를 냈어요'); render();
+    if (f.ex.checked && /listen|mix/.test(t.mode)) t.ex = true;
+    const noEx = t.ex ? t.wordIds.filter(w => !exSay(d.words.find(x => x.id === w))).length : 0;
+    st.tests.unshift({id, ...t}); W.set('tests/' + id, t); toast(noEx ? `테스트를 냈어요 — 예문이 없는 ${noEx}개는 단어만 읽어요` : '테스트를 냈어요'); render();
   },
   retake(t) { const {sid, id} = t.dataset; W.merge('progress/' + sid, {tests: {[id]: null}}); toast(`${sname(sid)} 학생이 다시 풀 수 있어요`); },
   delTest(t) { const id = t.dataset.id; confirmBox('이 테스트를 지울까요? 학생 점수 목록에서도 사라져요.', '삭제', async () => { st.tests = st.tests.filter(x => x.id !== id); await W.del('tests/' + id); go('tests'); }); },
@@ -1375,13 +1399,14 @@ const ACT = {
     if (!words.length) return toast('문제가 없어요');
     const qs = shuffle(words).map(w => { const type = test.mode === 'mix' ? ['choice', 'spell', 'listen'][Math.floor(Math.random() * 3)] : test.mode;
       const opts = type === 'choice' ? shuffle([w.ko, ...shuffle([...new Set(d.words.filter(x => x.id !== w.id && x.ko !== w.ko).map(x => x.ko))]).slice(0, 3)]) : null;
-      return {wid: w.id, en: w.en, rd: w.rd, ko: w.ko, pos: w.pos, ja: isJa(d), type, opts}; });
+      return {wid: w.id, en: w.en, rd: w.rd, ko: w.ko, pos: w.pos, ja: isJa(d), type, opts, sx: type === 'listen' && test.ex ? exSay(w) : ''}; });
     st.test = {tid: test.id, deck: test.deckId, mode: test.mode, title: test.title, qs, i: 0, ans: []}; st.view = 'taketest'; render(); scrollTo(0, 0); afterQ();
   },
   choose(t) { answer(st.test.qs[st.test.i].opts[+t.dataset.i]); },
   spell(f) { answer(f.a.value); },
   listenAns(f) { answer(f.a.value, f.m.value); },
-  replay() { const q = st.test?.qs[st.test.i]; if (q) speak(q.rd || q.en, q.ja ? 'ja-JP' : 'en-US'); },
+  replay() { const q = st.test?.qs[st.test.i]; if (q) sayQ(q, 'word'); },
+  replayEx() { const q = st.test?.qs[st.test.i]; if (q?.sx) sayQ(q, 'ex'); },
   testAll() { st.testAll = !st.testAll; render(); },
   async retest(t) {
     const {sid, deck} = t.dataset, d = findDeck(deck), P = st.progress[sid] || {};
@@ -1390,7 +1415,7 @@ const ACT = {
     const ids = Object.entries(seq).filter(([, v]) => v.includes(false) && !v[v.length - 1]).map(([w]) => w).filter(w => d.words.some(x => x.id === w)).slice(0, 20);
     if (!ids.length) return toast('재시험 낼 단어가 없어요');
     const last = log[log.length - 1], id = newId();
-    const test = {title: `${sname(sid)} 재시험 · ${d.title}`, deckId: deck, wordIds: ids, mode: last?.mode || 'spell', assigned: [sid], createdAt: Date.now()};
+    const test = {title: `${sname(sid)} 재시험 · ${d.title}`, deckId: deck, wordIds: ids, mode: last?.mode || 'spell', assigned: [sid], createdAt: Date.now(), ...(st.tests.find(x => x.id === last?.tid)?.ex ? {ex: true} : {})};
     st.tests.unshift({id, ...test}); await W.set('tests/' + id, test); toast(`${ids.length}문항 재시험을 냈어요`); render();
   },
   markOk(t) {
@@ -1399,7 +1424,7 @@ const ACT = {
     const th = (P.th || []).map(e => e.tid === tid && e.at === r.at ? {...e, score: e.score + 1, items: e.items.map(i => i.w === w ? {...i, ok: true, mn: true, sp: true, fixed: 1} : i)} : e);
     P.tests[tid] = r2; P.th = th; W.merge('progress/' + sid, {tests: {[tid]: r2}, th}); toast('정답으로 바꿨어요'); render();
   },
-  quitTest() { confirmBox('지금 그만두면 기록되지 않아요. 나중에 처음부터 다시 풀 수 있어요.', '그만두기', () => { st.test = null; go('stests'); }); }
+  quitTest() { confirmBox('지금 그만두면 기록되지 않아요. 나중에 처음부터 다시 풀 수 있어요.', '그만두기', () => { stopSay(); st.test = null; go('stests'); }); }
 };
 
 let joining = false;
