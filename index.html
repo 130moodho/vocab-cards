@@ -258,6 +258,7 @@ tr.idle td:first-child{box-shadow:inset 4px 0 0 var(--red)}
 .bigspk{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:14px auto 4px;border:0;background:var(--soft);color:var(--link);width:120px;height:120px;border-radius:50%;justify-content:center;cursor:pointer;font-weight:700}
 .bigspk svg{width:44px;height:44px}
 .exb{display:grid;justify-items:center;gap:8px;margin-top:10px}.exb .btn{display:inline-flex;align-items:center;gap:8px}.exb .sub{margin:0;font-size:13px;text-align:center}
+.xo{display:grid;gap:8px;margin:12px 0}.xo label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;cursor:pointer}.xo label:has(:checked){border-color:var(--link);background:var(--soft)}.xo input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--link)}.xo small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .exo{display:none;align-items:flex-start;gap:10px;margin:12px 0;color:var(--ink);font-weight:600;cursor:pointer}.exo input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--link)}.exo small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 form:has([name=mode] option[value=listen]:checked) .exo,form:has([name=mode] option[value=mix]:checked) .exo{display:flex}
 .lis{display:grid;gap:10px;margin-top:14px;text-align:left}.lis label{color:var(--ink);font-weight:600}.lis input{font-size:19px}
@@ -730,7 +731,7 @@ function deckView(id) {
       <p class="sub">한 줄에 하나씩 <code>${TT(d).bulk}</code>. 엑셀에서 복사한 표나 <code>단어, 뜻</code> 형식도 돼요.</p>
       <form data-submit="bulk"><textarea name="t" rows="6" placeholder="${TT(d).ph}"></textarea><button class="btn">한꺼번에 추가</button></form></details>
   </section>
-  <section class="panel"><h3>단어 ${d.words.length}개</h3>
+  <section class="panel"><div class="dc-h" style="margin-bottom:12px"><h3 style="margin:0">단어 ${d.words.length}개</h3>${d.words.length ? '<button class="btn ghost" data-act="exportDeck">텍스트 파일로 내보내기</button>' : ''}</div>
     ${d.words.length ? `<div class="tbl"><table class="stack"><thead><tr><th>단어</th><th>품사</th><th>뜻</th><th>예문</th><th>메모</th><th>학생 오답</th><th></th></tr></thead><tbody>${d.words.map(w => { const wc = wrongOf(w.id); return `<tr><td class="en">${term(w)}</td><td>${esc(w.pos)}</td><td>${esc(w.ko)}</td><td class="ex">${esc(w.ex)}</td><td class="ex">${esc(w.memo)}</td><td class="num${wc >= 3 ? ' hot' : ''}">${wc || ''}</td><td class="acts"><button class="mini" data-act="editWord" data-wid="${esc(w.id)}">수정</button><button class="mini" data-act="delWord" data-wid="${esc(w.id)}">삭제</button></td></tr>`; }).join('')}</tbody></table></div>`
       : '<p class="sub">아직 단어가 없어요.</p>'}
   </section>`;
@@ -1269,6 +1270,17 @@ function parseBulk(txt, ja) {
     return {id: newId(6), en: p[0], ko: p[1] || '', pos: p[2] || '', ex: p[3] || '', memo: p[4] || ''};
   }).filter(w => w.en && w.ko);
 }
+function deckTxt(d, fmt) {
+  const c = x => String(x || '').replace(/\s*[\r\n]+\s*/g, ' ').trim(), nm = w => c(w.en) + (w.rd ? ` (${c(w.rd)})` : ''), ja = isJa(d);
+  if (fmt === 'full') return d.words.map(w => [w.en, ...(ja ? [w.rd] : []), w.ko, w.pos, w.ex, w.memo].map(x => c(x).replace(/\s*\|\s*/g, ' / ')).join(' | ')).join('\r\n');
+  const head = fmt === 'blank' ? `${c(d.title)}  (${d.words.length}문항)\r\n이름:                점수:        / ${d.words.length}` : `${c(d.title)}  (${d.words.length}개, ${dkey()})`;
+  return head + '\r\n\r\n' + d.words.map((w, i) => `${i + 1}. ${fmt === 'blank' ? c(w.en) + '  ____________________' : nm(w) + ' - ' + c(w.ko)}`).join('\r\n');
+}
+function saveTxt(name, txt) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt + '\r\n'], {type: 'text/plain;charset=utf-8'}));
+  a.download = name.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim() + '.txt';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
 function addQ(x) { if (!x.q) return; const item = {id: newId(8), at: Date.now(), ...x}; st.myqa = [...st.myqa, item]; W.set('qa/' + st.sid, {items: st.myqa}); toast('질문을 보냈어요'); }
 const wordForm = (w = {}, d) => `<label>${isJa(d) ? '일본어 단어' : '영어 단어'}<input name="en" value="${esc(w.en)}" required autocapitalize="off" spellcheck="false"></label>${isJa(d) ? `<label>읽기<input name="rd" value="${esc(w.rd)}"></label>` : ''}<label>뜻<input name="ko" value="${esc(w.ko)}" required></label><label>품사<select name="pos">${posList(d).map(p => `<option value="${p}"${p === (w.pos || '') ? ' selected' : ''}>${p || '없음'}</option>`).join('')}</select></label><label>예문<input name="ex" value="${esc(w.ex)}"></label><label>선생님 메모<textarea name="memo" rows="2">${esc(w.memo)}</textarea></label>`;
 
@@ -1311,6 +1323,11 @@ const ACT = {
     if (d.words.some(w => w.en.toLowerCase() === en.toLowerCase())) return toast(`'${en}'은(는) 이미 있어요`);
     d.words = [...d.words, {id: newId(6), en, ko, pos: f.pos.value, ex: f.ex.value.trim(), memo: f.memo.value.trim(), ...(f.rd ? {rd: f.rd.value.trim()} : {})}];
     saveDeck(d); render(); app.querySelector('.addw [name=en]')?.focus();
+  },
+  exportDeck() {
+    const d = curDeck();
+    modal(`<h3>텍스트 파일로 내보내기</h3><div class="xo">${[['list', '단어 + 뜻', '번호를 붙인 목록. 인쇄하거나 학생에게 보낼 때'], ['full', '전체 (백업용)', '품사·예문·메모까지. 다시 붙여넣으면 그대로 등록돼요'], ['blank', '뜻 빈칸 시험지', '단어만 있고 뜻은 빈칸. 종이 시험용']].map(([v, b, t], i) => `<label><input type="radio" name="fmt" value="${v}"${i ? '' : ' checked'}><span>${b}<small>${t}</small></span></label>`).join('')}</div><div class="row end"><button type="button" class="btn ghost" data-close>취소</button><button class="btn">파일 받기</button></div>`,
+      f => { saveTxt(`${d.title} ${{list: '단어 목록', full: '백업', blank: '시험지'}[f.fmt.value]} ${dkey()}`, deckTxt(d, f.fmt.value)); toast(`${d.words.length}개를 내보냈어요`); });
   },
   bulk(f) {
     const d = curDeck(), have = new Set(d.words.map(w => w.en.toLowerCase()));
