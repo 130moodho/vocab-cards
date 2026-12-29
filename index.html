@@ -81,7 +81,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:14px;ove
 
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
-.tile,.dcard{position:relative;display:grid;gap:8px;text-align:left;background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 14px;border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;padding:16px 18px;box-shadow:var(--shadow);color:var(--ink);font:inherit}
+.tile,.dcard{position:relative;display:grid;gap:8px;text-align:left;background-color:var(--paper);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;padding:16px 18px;box-shadow:var(--shadow);color:var(--ink);font:inherit}
 .tile{cursor:pointer;transition:transform .15s}
 .tile:hover{transform:translateY(-2px)}
 .tile-t{font:700 20px/1.2 var(--serif)}
@@ -258,6 +258,14 @@ tr.idle td:first-child{box-shadow:inset 4px 0 0 var(--red)}
 .bigspk{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:14px auto 4px;border:0;background:var(--soft);color:var(--link);width:120px;height:120px;border-radius:50%;justify-content:center;cursor:pointer;font-weight:700}
 .bigspk svg{width:44px;height:44px}
 .exb{display:grid;justify-items:center;gap:8px;margin-top:10px}.exb .btn{display:inline-flex;align-items:center;gap:8px}.exb .sub{margin:0;font-size:13px;text-align:center}
+.btn.boss{background:var(--red);color:#fff}
+.gbar{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft);position:relative}.gbar .bossv{width:44px;height:42px;flex:none;filter:grayscale(1);opacity:.45}.gbar.on .bossv{filter:none;opacity:1}.gbar div{flex:1;display:grid}.gbar div span{font-size:13px;color:var(--muted)}.glock{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.gst{width:100%;max-width:560px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:12px}.gt{font:700 40px/1 var(--serif);font-variant-numeric:tabular-nums}.gt.low{color:var(--red)}.gco{text-align:right;font-weight:700;color:var(--link);font-size:15px}
+.ghs{display:flex;gap:5px}.ghs i{width:16px;height:16px;border-radius:50%;border:2px solid var(--red);opacity:.35}.ghs i.h{background:var(--red);opacity:1}
+.gbs{width:100%;max-width:560px;display:grid;justify-items:center;position:relative;margin:6px 0 16px}.gbs .bossv{width:104px;height:97px}.gbs em{position:absolute;top:6px;left:calc(50% + 48px);font:700 22px/1.15 var(--serif);color:var(--red);max-width:140px}.ghp{width:100%}.ghp p{display:flex;justify-content:space-between;margin:4px 0;font-size:14px}.ghp .meter{height:12px}.ghp .meter i{background:var(--red)}
+.game .qcard{box-shadow:var(--shadow);padding:20px}.game .opts{margin-top:14px}.ghint{letter-spacing:.06em;font-size:18px;margin:8px 0 14px;color:var(--muted)}.gend{width:100%}.gend .bossv{width:110px;height:103px;margin:auto}.gend .wlist{text-align:left}.newrec{color:var(--red);font-size:18px}
+@keyframes ghit{0%{transform:none}30%{transform:translateX(9px) rotate(5deg)}60%{transform:translateX(-6px)}100%{transform:none}}@keyframes gatk{40%{transform:translateY(14px) scale(1.12)}}
+.gbs.hit .bossv{animation:ghit .28s}.gbs.atk .bossv{animation:gatk .3s}
 .xo{display:grid;gap:8px;margin:12px 0}.xo label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;cursor:pointer}.xo label:has(:checked){border-color:var(--link);background:var(--soft)}.xo input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--link)}.xo small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .exo{display:none;align-items:flex-start;gap:10px;margin:12px 0;color:var(--ink);font-weight:600;cursor:pointer}.exo input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--link)}.exo small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 form:has([name=mode] option[value=listen]:checked) .exo,form:has([name=mode] option[value=mix]:checked) .exo{display:flex}
@@ -637,7 +645,7 @@ const seg = x => { const t = x.total || 1; return `<div class="seg" aria-label="
 /* ───────── 렌더링 ───────── */
 let pendingRender = false;
 const typing = () => { const a = document.activeElement; return a && app.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
-function rerender() { if (st.view === 'study' || st.view === 'taketest') return; if (typing()) { pendingRender = true; return; } render(); }
+function rerender() { if (st.view === 'study' || st.view === 'taketest' || st.view === 'game') return; if (typing()) { pendingRender = true; return; } render(); }
 app.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !typing()) render(); }, 0));
 function render() {
   pendingRender = false;
@@ -678,6 +686,7 @@ function allQs() {
 }
 function teacherShell() {
   if (st.view === 'study') return studyView();
+  if (st.view === 'game') return gameView();
   const [v, param] = st.view.split(':');
   st.viewSid = v === 'student' ? param : null;
   const unans = allQs().filter(q => !q.reply).length;
@@ -706,7 +715,7 @@ function deckView(id) {
   const wrongOf = wid => st.students.reduce((a, s) => a + (st.progress[s.id]?.srs?.[d.id]?.[wid]?.w || 0), 0);
   return `<button class="backlink" data-go="decks">← 단어장 목록</button>
   <div class="deck-head"><input class="title-in" value="${esc(d.title)}" data-change="deckTitle" aria-label="단어장 이름">
-    <div class="row"><button class="btn ghost" data-act="preview" ${d.words.length ? '' : 'disabled'}>학습 미리보기</button><button class="btn ghost danger-t" data-act="delDeck">삭제</button></div></div>
+    <div class="row"><button class="btn ghost" data-act="preview" ${d.words.length ? '' : 'disabled'}>학습 미리보기</button><button class="btn ghost" data-act="startGame" data-id="${esc(d.id)}" ${d.words.length >= GAME.minWords ? '' : 'disabled'}>보스전 해 보기</button><button class="btn ghost danger-t" data-act="delDeck">삭제</button></div></div>
   <section class="panel"><h3>배정할 학생</h3>
     ${st.students.length ? `<div class="chips">${st.students.map(s => `<button class="chip${d.assigned.includes(s.id) ? ' on' : ''}" data-act="toggleAssign" data-sid="${esc(s.id)}" aria-pressed="${d.assigned.includes(s.id)}">${esc(s.name)}</button>`).join('')}</div>`
       : `<p class="sub">먼저 <button class="link" data-go="students">학생 탭</button>에서 학생을 추가하세요.</p>`}
@@ -983,7 +992,7 @@ function studentView(sid) {
   ${noteForm(s)}
   ${X.chips}${X.cram}${X.growth}${X.king}${X.figs}${X.cal}
   <div class="sgrid">${X.state}${X.resp}${X.iv}${X.ease}</div>
-  ${X.fc}${X.weak}${X.tests}
+  ${X.fc}${X.weak}${gameStat(P, decks)}${X.tests}
   <section class="panel"><h3>공부한 단어장</h3>${decks.length ? decks.map(d => { const x = deckStats(d, P.srs?.[d.id]); const last = Math.max(0, ...Object.values(P.srs?.[d.id] || {}).map(v => v?.t || 0)); return `<div class="db"><div class="db-h"><span>${esc(d.title)}${d.assigned.includes(sid) ? '' : ' <span class="pill">배정 해제됨</span>'}</span><span class="sub">익힘 ${x.mast} · 학습 중 ${x.learn} · 새 단어 ${x.n}${x.due ? ` · <b class="due">복습 ${x.due}</b>` : ''} · 마지막 ${fmtAgo(last)}</span></div>${seg(x)}</div>`; }).join('') : '<p class="sub">배정된 단어장이 없어요.</p>'}</section>
   <section class="panel"><h3>테스트</h3>${tests.length ? tests.map(t => { const r = P.tests?.[t.id]; return `<div class="trow"><button class="link" data-go="test:${esc(t.id)}">${esc(t.title)}</button><span class="num">${r ? `${r.score} / ${r.total}` : '미응시'}</span></div>`; }).join('') : '<p class="sub">낸 테스트가 없어요.</p>'}</section>
   ${qn ? `<p><button class="link" data-go="qa">이 학생의 질문 ${qn}개 보기 →</button></p>` : ''}`;
@@ -1057,6 +1066,7 @@ function markSeen() { if (st.view !== 'sqa') return; try { localStorage.setItem(
 
 function studentShell() {
   if (st.view === 'study') return studyView();
+  if (st.view === 'game') return gameView();
   if (st.view === 'taketest') return takeTestView();
   if (st.gone) return `<section class="land"><div class="land-in">${STACK}<h1>입장할 수 없어요</h1><p>이 코드는 더 이상 쓸 수 없어요. 선생님께 새 코드를 받아 주세요.</p><button class="btn light" data-act="logout">처음으로</button></div></section>`;
   const [v, param] = st.view.split(':');
@@ -1082,7 +1092,7 @@ function homeView() {
   return `<section class="hero"><div><p>${esc(st.meDoc?.name || '')} 학생, 안녕하세요</p><p class="big">${due + nw}<small>오늘 볼 카드</small></p><p class="hs">오늘 ${P.log?.[dkey()] || 0}장 복습 · 연속 ${streak(P)}일째</p></div>${STACK}${ddayHTML(st.meDoc?.exam)}${st.meDoc?.msg ? `<div class="tmsg"><b>선생님 한마디</b><p>${esc(st.meDoc.msg)}</p></div>` : ''}</section>
   ${nt ? `<button class="banner" data-go="stests"><span><b>새 테스트 ${nt}개</b>가 있어요</span><span>풀러 가기 →</span></button>` : ''}
   ${rows.length ? rows.map(({d, x, nl}) => `<article class="dcard"><div class="dc-h"><h3>${esc(d.title)}${isCram(d) ? `<span class="lang cram">집중 모드 · ${unitOf(d)}분 단위</span>` : ''}</h3><span class="sub">${x.total}단어</span></div>${seg(x)}<p class="sub" style="margin:0">익힘 ${x.mast} · 학습 중 ${x.learn} · 새 단어 ${x.n}</p>
-    <div class="row">${x.due + nl ? `<button class="btn" data-act="study" data-id="${esc(d.id)}">학습 시작 <small>복습 ${x.due} · 새 ${nl}</small></button>` : `<span class="donepill">${isCram(d) ? (() => { const nx = nextDueIn(d, P.srs?.[d.id]); return nx ? `다음 카드 ${fmtMin(Math.max(1, Math.round((nx - Date.now()) / 60e3)))} 뒤` : '모두 끝'; })() : '오늘 분량 끝'}</span><button class="btn" data-act="practice" data-id="${esc(d.id)}" ${x.total - x.n ? '' : 'disabled'}>복습 모드</button>${x.n ? `<button class="btn ghost" data-act="studyMore" data-id="${esc(d.id)}">새 단어 5개 더</button>` : ''}`}${x.due + nl && x.total - x.n ? `<button class="btn ghost" data-act="practice" data-id="${esc(d.id)}">복습 모드</button>` : ''}<button class="btn ghost" data-go="words:${esc(d.id)}">단어 목록</button></div></article>`).join('')
+    <div class="row">${x.due + nl ? `<button class="btn" data-act="study" data-id="${esc(d.id)}">학습 시작 <small>복습 ${x.due} · 새 ${nl}</small></button>` : `<span class="donepill">${isCram(d) ? (() => { const nx = nextDueIn(d, P.srs?.[d.id]); return nx ? `다음 카드 ${fmtMin(Math.max(1, Math.round((nx - Date.now()) / 60e3)))} 뒤` : '모두 끝'; })() : '오늘 분량 끝'}</span><button class="btn" data-act="practice" data-id="${esc(d.id)}" ${x.total - x.n ? '' : 'disabled'}>복습 모드</button>${x.n ? `<button class="btn ghost" data-act="studyMore" data-id="${esc(d.id)}">새 단어 5개 더</button>` : ''}`}${x.due + nl && x.total - x.n ? `<button class="btn ghost" data-act="practice" data-id="${esc(d.id)}">복습 모드</button>` : ''}<button class="btn ghost" data-go="words:${esc(d.id)}">단어 목록</button></div>${gameBar(d)}</article>`).join('')
     : `<p class="empty">선생님이 단어장을 배정하면 여기에 나타나요.</p>`}`;
 }
 
@@ -1125,6 +1135,7 @@ function sQaView() {
 }
 
 /* 학습 세션 (선생님 미리보기 겸용) */
+const weakScore = s => !s ? 0 : (s.w || 0) * 2 + (s.l || 0) * 2 + (2.5 - (s.e || 2.5)) * 4 + (s.i < 1 ? 3 : 0);
 function startStudy(deckId, preview = false, extra = 0, only = null, practice = false) {
   const d = findDeck(deckId); if (!d) return;
   const srs = preview ? {} : (st.P.srs?.[deckId] || {}); const now = Date.now();
@@ -1132,8 +1143,7 @@ function startStudy(deckId, preview = false, extra = 0, only = null, practice = 
   if (only) queue = only.filter(id => d.words.some(w => w.id === id));
   else if (practice) {
     const real = st.P.srs?.[deckId] || {}, seen = d.words.filter(w => real[w.id]?.r);
-    const weak = w => { const s = real[w.id]; return (s.w || 0) * 2 + (s.l || 0) * 2 + (2.5 - (s.e || 2.5)) * 4 + (s.i < 1 ? 3 : 0); };
-    queue = shuffle(seen).sort((a, b) => weak(b) - weak(a)).map(w => w.id);
+    queue = shuffle(seen).sort((a, b) => weakScore(real[b.id]) - weakScore(real[a.id])).map(w => w.id);
   } else {
     const due = d.words.filter(w => srs[w.id]?.r && srs[w.id].d <= now).sort((a, b) => srs[a.id].d - srs[b.id].d).map(w => w.id);
     const fresh = d.words.filter(w => !srs[w.id]?.r).map(w => w.id).slice(0, preview ? 1e4 : newLeft(d, st.P) + extra);
@@ -1165,7 +1175,7 @@ function rateHTML() {
 function studyView() {
   const ss = st.session, d = findDeck(ss.deckId);
   const top = `<div class="st-top"><button class="chip-btn" data-act="endStudy">← 그만하기</button><span class="st-title">${esc(d?.title || '')}${ss.practice ? ' · 복습 모드' : ss.preview ? ' · 미리보기' : ''}</span><span class="st-left">${ss.queue.length}장 남음</span></div>`;
-  if (!d || !ss.queue.length) return `<div class="study">${top}<div class="sum">${STACK}<p class="big">${ss.done}<small>장 복습했어요</small></p><p>${ss.done ? `한 번에 맞힌 비율 ${Math.round(ss.good / ss.done * 100)}%` : ''}</p><p style="opacity:.85">${ss.practice ? '복습 모드라 학습 기록에는 반영되지 않았어요.' : ss.preview ? '미리보기라 기록되지 않았어요.' : '오늘 분량을 마쳤어요. 내일 또 만나요!'}</p><p class="row" style="margin-top:18px;justify-content:center">${st.role === 'student' && d && Object.keys(st.P.srs?.[d.id] || {}).length ? `<button class="btn ghost" data-act="practice" data-id="${esc(d.id)}">${ss.practice ? '한 번 더 복습' : '복습 모드로 더 하기'}</button>` : ''}<button class="btn light" data-act="endStudy">돌아가기</button></p></div></div>`;
+  if (!d || !ss.queue.length) return `<div class="study">${top}<div class="sum">${STACK}<p class="big">${ss.done}<small>장 복습했어요</small></p><p>${ss.done ? `한 번에 맞힌 비율 ${Math.round(ss.good / ss.done * 100)}%` : ''}</p><p style="opacity:.85">${ss.practice ? '복습 모드라 학습 기록에는 반영되지 않았어요.' : ss.preview ? '미리보기라 기록되지 않았어요.' : '오늘 분량을 마쳤어요. 내일 또 만나요!'}</p><p class="row" style="margin-top:18px;justify-content:center">${st.role === 'student' && d && Object.keys(st.P.srs?.[d.id] || {}).length ? `<button class="btn ghost" data-act="practice" data-id="${esc(d.id)}">${ss.practice ? '한 번 더 복습' : '복습 모드로 더 하기'}</button>${gameOpen() && gameWords(d).length >= GAME.minWords ? `<button class="btn boss" data-act="startGame" data-id="${esc(d.id)}">보스전 도전</button>` : ''}` : ''}<button class="btn light" data-act="endStudy">돌아가기</button></p></div></div>`;
   const w = d.words.find(x => x.id === ss.queue[0]);
   if (w && ss.cur !== ss.done + ':' + w.id) { ss.cur = ss.done + ':' + w.id; ss.shownAt = Date.now(); }
   if (!w) { ss.queue.shift(); return studyView(); }
@@ -1198,6 +1208,7 @@ function rate(g) {
     if (isCram(dk_)) patch.ev = {[ss.deckId]: [...(st.P.ev?.[ss.deckId] || []), [Math.round(Date.now() / 1000), g, wid]].slice(-1500)};
     patchProgress(patch);
     patchProgress({hist: {[today]: kmNow(st.P, st.decks)}});
+    if (st.P.game?.open !== today && gameReady()) patchProgress({game: {open: today}});
   }
   ss.done++;
   if (g > 1) ss.good++;
@@ -1230,6 +1241,87 @@ function exSay(w) {
 }
 function sayQ(q, part) { const l = q.ja ? 'ja-JP' : 'en-US', w = q.rd || q.en; if (part === 'ex') speak(q.sx, l); else speak(w, l, q.sx && part !== 'word' ? () => speak(q.sx, l) : null); }
 
+/* ───────── 보스전: 60초 스피드런 + 보스. 복습 모드의 하나라 학습 기록(간격·정답률)은 건드리지 않고 최고 점수만 남김 ───────── */
+const GAME = {sec: 60, hearts: 5, hp: 100, hpUp: 50, bonusSec: 15, hit: 10, spell: 25, minWords: 8, openAt: 50};
+const BOSSES = [['깜빡이', '#6d7ff0'], ['가물가물', '#2f9e8f'], ['헷갈룡', '#d9822b'], ['벼락치기 대왕', '#a24bd1'], ['망각의 왕', '#c93545']];
+const gameWords = d => st.role === 'teacher' ? d.words : d.words.filter(w => st.P.srs?.[d.id]?.[w.id]?.r);
+const todayN = () => st.P.log?.[dkey()] || 0;
+const dayLeft = () => st.decks.reduce((a, d) => { const x = deckStats(d, st.P.srs?.[d.id]); return a + x.due + Math.min(newLeft(d, st.P), x.n); }, 0);
+const gameReady = () => todayN() >= GAME.openAt || dayLeft() === 0;
+const gameOpen = () => st.role === 'teacher' || st.P.game?.open === dkey() || gameReady();
+function gameBar(d) {
+  if (gameWords(d).length < GAME.minWords) return '';
+  const b = st.P.game?.best?.[d.id], open = gameOpen(), left = Math.min(dayLeft(), GAME.openAt - todayN());
+  return `<div class="gbar${open ? ' on' : ''}">${bossSVG(b ? Math.min(b.lv, BOSSES.length) - 1 : 0)}<div><b>보스전</b><span>${open ? (b ? `최고 ${b.s.toLocaleString()}점 · ${b.lv}단계` : '60초 안에 보스를 쓰러뜨려 보세요') : `오늘 카드 ${left}장만 더 하면 열려요`}</span></div>${open ? `<button class="btn boss" data-act="startGame" data-id="${esc(d.id)}">도전</button>` : '<span class="glock">잠김</span>'}</div>`;
+}
+function gameStat(P, decks) {
+  const r = decks.map(d => [d, P.game?.best?.[d.id]]).filter(x => x[1]); if (!r.length) return '';
+  return `<section class="panel"><h3>보스전 최고 기록 <span class="sub">학습 기록에는 반영되지 않아요</span></h3>${r.map(([d, b]) => `<div class="trow"><span>${esc(d.title)}</span><span class="num">${b.s.toLocaleString()}점 · ${b.lv}단계 · ${fmtTime(b.at)}</span></div>`).join('')}</section>`;
+}
+function bossSVG(i, hurt) {
+  const c = BOSSES[i % BOSSES.length][1], k = i % BOSSES.length;
+  const top = ['<circle cx="60" cy="14" r="6"/><path d="M58 18h4v14h-4z"/>', '<path d="M30 38q-14-18 2-26 0 14 14 18zM90 38q14-18-2-26 0 14-14 18z"/>', '<path d="M34 36 28 12l16 14 16-18 16 18 16-14-6 24z"/>', '<path d="M66 4 46 28h12l-6 14 24-24H62z"/>', '<path d="M32 34V10l14 12L60 6l14 16 14-12v24z"/>'][k];
+  const eye = hurt ? '<path d="m40 54 12 10m0-10L40 64M68 54l12 10m0-10L68 64" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' : `<circle cx="46" cy="60" r="8" fill="#fff"/><circle cx="74" cy="60" r="8" fill="#fff"/><circle cx="48" cy="61" r="3.6" fill="#141a2f"/><circle cx="72" cy="61" r="3.6" fill="#141a2f"/><path d="m36 48 16 5M84 48l-16 5" stroke="#141a2f" stroke-width="4" stroke-linecap="round"/>`;
+  return `<svg class="bossv" viewBox="0 0 120 112" fill="none" aria-hidden="true"><g fill="${c}" opacity=".75">${top}</g><path fill="${c}" d="M60 26c30 0 44 20 44 44v32q-7 8-14.700 0t-14.700 0-14.700 0-14.700 0-14.700 0-14.500 0V70c0-24 14-44 44-44z"/>${eye}<path d="${hurt ? 'M50 84q10-10 20 0' : 'M46 80q14 10 28 0'}" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+function startGame(id) {
+  const d = findDeck(id); if (!d) return;
+  if (!gameOpen()) return toast('오늘 학습을 먼저 끝내면 열려요');
+  if (gameWords(d).length < GAME.minWords) return toast(`공부한 단어가 ${GAME.minWords}개 이상이어야 해요`);
+  clearInterval(st.game?.iv);
+  const back = st.view === 'game' ? st.game.back : st.view === 'study' ? st.session?.back || 'home' : st.view;
+  if (st.view === 'study') { flushProgress(); if (!st.session?.preview) pushBoard(); st.session = null; }
+  const G = st.game = {id, back, lv: 1, hp: GAME.hp, max: GAME.hp, hearts: GAME.hearts, t: GAME.sec, combo: 0, best: 0, score: 0, ok: 0, n: 0, wrong: new Map(), q: null, pool: [], fx: null, at: performance.now()};
+  gameNext(); st.view = 'game'; render(); scrollTo(0, 0);
+  G.iv = setInterval(() => {
+    if (st.game !== G || st.view !== 'game') return clearInterval(G.iv);
+    const now = performance.now(), dt = Math.min(.25, (now - G.at) / 1000); G.at = now; // 화면을 벗어난 동안은 시간이 거의 흐르지 않음
+    if (G.over || G.miss) return;
+    G.t -= G.q.opts ? dt : dt / 2; // 직접 쓰는 문제는 시간이 절반 속도
+    if (G.t <= 0) { G.t = 0; return gameOver(); }
+    const o = app.querySelector('.gt'); if (o) { o.textContent = Math.ceil(G.t); o.classList.toggle('low', G.t <= 10); }
+  }, 100);
+}
+function gameNext() {
+  const G = st.game, d = findDeck(G.id), srs = st.role === 'student' ? st.P.srs?.[G.id] || {} : {};
+  if (!G.pool.length) G.pool = shuffle(gameWords(d)).map(w => [w, weakScore(srs[w.id]) + (G.wrong.has(w.id) ? 6 : 0) + Math.random() * 6]).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(w => w.id !== G.q?.w.id);
+  const w = G.pool.shift(), ja = isJa(d), k = w.rd || w.en;
+  const typable = ja ? /^[\u3040-\u30ffー]{1,10}$/.test(k) : /^[a-z'-]{2,14}$/i.test(w.en);
+  const opts = G.hp <= G.max / 2 && typable ? null : shuffle([w.ko, ...shuffle([...new Set(d.words.filter(x => x.ko !== w.ko).map(x => x.ko))]).slice(0, 3)]);
+  G.q = {w, ja, opts, en: w.en, rd: w.rd, hint: opts ? '' : [...k].map((c, i) => i ? '＿' : c).join(' ')};
+}
+const comboX = c => 1 + Math.min(10, Math.floor(c / 2)) / 10; // 2연속마다 +0.1배, 최대 2배
+function gameHit(given) {
+  const G = st.game; if (!G || G.over || G.miss) return;
+  const q = G.q, ok = q.opts ? given === q.w.ko : spellOk(q, given); G.n++;
+  if (!ok) { G.combo = 0; G.hearts--; G.wrong.set(q.w.id, q.w); G.miss = {given}; G.fx = null; G.pool.splice(Math.min(3, G.pool.length), 0, q.w); render(); app.querySelector('[data-act=gnext]')?.focus(); return; }
+  G.ok++; G.combo++; G.best = Math.max(G.best, G.combo);
+  const dmg = Math.round((q.opts ? GAME.hit : GAME.spell) * comboX(G.combo)); G.hp -= dmg; G.score += dmg * 10; G.fx = {dmg};
+  if (G.hp <= 0) { G.score += 500 * G.lv; G.fx = {dmg, ko: BOSSES[(G.lv - 1) % BOSSES.length][0]}; G.lv++; G.max = G.hp = GAME.hp + GAME.hpUp * (G.lv - 1); G.t += GAME.bonusSec; }
+  gameNext(); render(); app.querySelector('.gsp input')?.focus();
+}
+function gameOver() {
+  const G = st.game; if (G.over) return; clearInterval(G.iv); G.over = true; G.miss = null;
+  if (st.role === 'student') { const b = st.P.game?.best?.[G.id]; G.prev = b?.s || 0; if (G.score > G.prev) { G.rec = true; patchProgress({game: {best: {[G.id]: {s: G.score, lv: G.lv, at: Date.now()}}}}); flushProgress(); } }
+  render(); scrollTo(0, 0);
+}
+function gameView() {
+  const G = st.game, d = findDeck(G?.id); if (!G || !d) return notFound('home');
+  const bi = (G.lv - 1) % BOSSES.length, top = `<div class="st-top"><button class="chip-btn" data-act="gquit">← 그만하기</button><span class="st-title">${esc(d.title)}</span><span class="st-left">${G.score.toLocaleString()}점</span></div>`;
+  if (G.over) return `<div class="study">${top}<div class="sum gend">${bossSVG(bi, G.hearts > 0)}<p>${G.rec ? '<b class="newrec">새 최고 기록!</b>' : G.prev ? `최고 기록 ${G.prev.toLocaleString()}점` : ''}</p><p class="big">${G.score.toLocaleString()}<small>점</small></p>
+    <div class="figs"><div><b>${G.lv - 1}</b><span>쓰러뜨린 보스</span></div><div><b>${G.best}</b><span>최대 연속 정답</span></div><div><b>${G.ok}/${G.n}</b><span>맞힌 문제</span></div></div>
+    ${G.wrong.size ? `<h4 class="h4">이번에 놓친 단어</h4><ul class="wlist">${[...G.wrong.values()].map(w => `<li><div><b>${term(w)}</b><p>${esc(w.ko)}</p></div></li>`).join('')}</ul>` : ''}
+    <p class="row" style="justify-content:center;margin-top:16px"><button class="btn boss" data-act="startGame" data-id="${esc(G.id)}">다시 도전</button><button class="btn ghost" data-act="gquit">돌아가기</button></p><p class="sub">보스전은 학습 기록에 반영되지 않아요.</p></div></div>`;
+  const q = G.q, w = q.w;
+  const body = G.miss ? `<p class="qlab">${G.hearts ? '아쉬워요! 정답은' : '마지막 하트를 잃었어요. 정답은'}</p><p class="word">${term(w)}</p><p class="mean">${esc(w.ko)}</p><p class="sub">내 답: ${esc(G.miss.given || '빈칸')}</p><button class="btn boss" data-act="gnext">${G.hearts ? '계속 싸우기' : '결과 보기'}</button>`
+    : q.opts ? `<p class="word">${term(w)}</p><div class="opts">${q.opts.map((o, i) => `<button class="opt" data-act="gpick" data-i="${i}"><span>${i + 1}</span>${esc(o)}</button>`).join('')}</div>`
+    : `<p class="qlab">보스가 약해졌어요! 직접 써서 큰 공격</p><p class="mean">${esc(w.ko)}</p><p class="ghint">${esc(q.hint)}</p><form class="spell gsp" data-submit="gspell"><input name="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${q.ja ? '히라가나로 입력' : '영어로 입력'}" aria-label="답"${q.ja ? ' lang="ja"' : ''}><button class="btn boss">공격</button></form>`;
+  return `<div class="study game">${top}
+  <div class="gst"><span class="ghs" aria-label="하트 ${G.hearts}개">${'<i class="h"></i>'.repeat(G.hearts)}${'<i></i>'.repeat(GAME.hearts - G.hearts)}</span><b class="gt${G.t <= 10 ? ' low' : ''}">${Math.ceil(G.t)}</b><span class="gco">${G.combo > 1 ? `${G.combo}연속 ×${comboX(G.combo).toFixed(1)}` : ''}</span></div>
+  <div class="gbs${G.fx ? ' hit' : ''}${G.miss ? ' atk' : ''}">${bossSVG(bi)}${G.fx ? `<em>${G.fx.ko ? `${G.fx.ko} 격파! +${GAME.bonusSec}초` : '-' + G.fx.dmg}</em>` : ''}<div class="ghp"><p><b>${G.lv}단계 ${BOSSES[bi][0]}</b><span>${G.hp} / ${G.max}</span></p><div class="meter"><i style="width:${G.hp / G.max * 100}%"></i></div></div></div>
+  <div class="qcard">${body}</div></div>`;
+}
+
 /* 테스트 풀기 */
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
 const normJa = s => String(s || '').normalize('NFKC').replace(/[\s・。、]/g, '').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -1243,10 +1335,11 @@ function takeTestView() {
     : `<p class="qlab">${q.ja ? TT({lang: 'ja'}).spell : TT().spell}</p><p class="mean">${esc(q.ko)} <span class="pos">${esc(q.pos)}</span></p><form class="spell" data-submit="spell"><input name="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${q.ja ? '일본어로 입력' : '영어로 입력'}" aria-label="답"${q.ja ? ' lang="ja"' : ''}><button class="btn">다음</button></form>`}</div></div>`;
 }
 function afterQ() { const q = st.test?.qs[st.test.i]; if (!q) return; if (q.type === 'listen') { setTimeout(() => { if (st.test?.qs[st.test.i] === q) sayQ(q); }, 250); } app.querySelector('.spell input, .lis input')?.focus(); }
+const spellOk = (q, g) => q.ja ? [q.en, q.rd].filter(Boolean).flatMap(x => x.split(/[\/,;、]/)).map(normJa).includes(normJa(g)) && normJa(g) !== '' : q.en.split(/[\/,;]/).map(norm).includes(norm(g));
 function answer(given, gm) {
   stopSay();
   const T = st.test, q = T.qs[T.i];
-  const spOk = g => q.ja ? [q.en, q.rd].filter(Boolean).flatMap(x => x.split(/[\/,;、]/)).map(normJa).includes(normJa(g)) && normJa(g) !== '' : q.en.split(/[\/,;]/).map(norm).includes(norm(g));
+  const spOk = g => spellOk(q, g);
   let a;
   if (q.type === 'choice') a = {w: q.wid, g: given, t: 'choice', ok: given === q.ko};
   else if (q.type === 'listen') { const sp = spOk(given), mn = meaningOk(gm, q.ko); a = {w: q.wid, g: given, gm: gm || '', t: 'listen', sp, mn, ok: sp && mn}; }
@@ -1384,6 +1477,11 @@ const ACT = {
 
   /* 학생 학습 */
   study(t) { startStudy(t.dataset.id); },
+  startGame(t) { startGame(t.dataset.id); },
+  gpick(t) { gameHit(st.game.q.opts[+t.dataset.i]); },
+  gspell(f) { if (f.a.value.trim()) gameHit(f.a.value); },
+  gnext() { const G = st.game; if (!G?.miss) return; if (!G.hearts) return gameOver(); G.miss = null; G.at = performance.now(); gameNext(); render(); app.querySelector('.gsp input')?.focus(); },
+  gquit() { const b = st.game?.back || 'home'; clearInterval(st.game?.iv); st.game = null; go(b); },
   practice(t) { const back = st.session?.back; startStudy(t.dataset.id, false, 0, null, true); if (back) st.session.back = back; },
   statDeck(t) { st.statDeck = t.dataset.id || null; st.statAll = false; render(); },
   statAll() { st.statAll = !st.statAll; render(); },
@@ -1466,7 +1564,8 @@ addEventListener('keydown', e => {
   if (st.view === 'study' && st.session?.queue.length) {
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
     else if (st.session.flipped && '1234'.includes(e.key)) rate(+e.key);
-  } else if (st.view === 'taketest') { const q = st.test.qs[st.test.i]; if (q.type === 'choice' && '1234'.includes(e.key) && q.opts[+e.key - 1]) answer(q.opts[+e.key - 1]); }
+  } else if (st.view === 'game') { const G = st.game; if (!G || G.over) return; if (G.miss) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); ACT.gnext(); } } else if (G.q.opts && '1234'.includes(e.key) && G.q.opts[+e.key - 1]) gameHit(G.q.opts[+e.key - 1]); }
+  else if (st.view === 'taketest') { const q = st.test.qs[st.test.i]; if (q.type === 'choice' && '1234'.includes(e.key) && q.opts[+e.key - 1]) answer(q.opts[+e.key - 1]); }
 });
 
 /* ───────── 시작 ───────── */
